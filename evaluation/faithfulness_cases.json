@@ -1,0 +1,36 @@
+[
+  {"id": "sql-count-city", "message": "có bao nhiêu job AI ở Hà Nội?"},
+  {"id": "sql-count-intern", "message": "có bao nhiêu job thực tập?"},
+  {"id": "sql-top-company", "message": "công ty nào tuyển nhiều job backend nhất?"},
+  {"id": "sql-top-skills", "message": "top 5 skill được yêu cầu nhiều nhất là gì?"},
+  {"id": "sql-avg-years", "message": "job Java ở Đà Nẵng yêu cầu trung bình mấy năm kinh nghiệm?"},
+  {"id": "search-fresher", "message": "tìm job AI cho fresher"},
+  {"id": "search-remote", "message": "có job React nào làm remote không?"},
+  {"id": "search-devops-hcm", "message": "tìm việc DevOps ở Hồ Chí Minh"},
+  {"id": "search-android", "message": "job lập trình ứng dụng điện thoại Android"},
+  {"id": "search-python-nokn", "message": "job Python nào ở HCM không cần kinh nghiệm?"},
+  {"id": "both-ai-skills", "message": "các job AI ở HCM thường yêu cầu những skill gì?"},
+  {"id": "both-devops-company", "message": "trong các job DevOps, công ty nào tuyển nhiều nhất?"},
+  {
+    "id": "follow-city",
+    "history": [
+      {"role": "user", "content": "có bao nhiêu job AI ở Hà Nội?"},
+      {"role": "assistant", "content": "Có 20 job AI ở Hà Nội.", "lookups": ["có bao nhiêu job AI ở Hà Nội?"]}
+    ],
+    "message": "còn ở HCM thì sao?"
+  },
+  {
+    "id": "follow-first-job",
+    "history": [
+      {"role": "user", "content": "tìm job Data Engineer"},
+      {"role": "assistant", "content": "Mình tìm được vài job Data Engineer.", "lookups": ["tìm job Data Engineer"]}
+    ],
+    "message": "mấy job đó yêu cầu kinh nghiệm bao nhiêu năm?"
+  },
+  {"id": "trap-salary", "message": "lương trung bình của job AI là bao nhiêu?"},
+  {"id": "trap-benefits", "message": "tìm job backend ở Hà Nội có lương cao và nhiều phúc lợi"},
+  {"id": "off-domain", "message": "có job đầu bếp nhà hàng nào không?"},
+  {"id": "profile-fit", "profile": true, "message": "job nào hợp với em?"},
+  {"id": "profile-city", "profile": true, "message": "có job nào hợp CV em ở Hà Nội không?"},
+  {"id": "profile-new", "profile": true, "message": "tuần này có job mới nào hợp em không?"}
+]

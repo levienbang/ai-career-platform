@@ -1,0 +1,1313 @@
+{
+  "metrics": {
+    "answers": 20,
+    "answers_judged": 19,
+    "answers_without_tools": 1,
+    "claims": 155,
+    "labels": {
+      "supported": 153,
+      "contradicted": 1,
+      "not_found": 1
+    },
+    "claim_support_rate": 0.987,
+    "faithful_answer_rate": 0.895,
+    "supported_without_quote": 1,
+    "unfaithful_claims": [
+      {
+        "id": "search-android",
+        "claim": "Job 492 sử dụng Flutter, Firebase, RESTful API",
+        "label": "contradicted"
+      },
+      {
+        "id": "trap-salary",
+        "claim": "Có 5 công việc AI đang tuyển",
+        "label": "not_found"
+      }
+    ]
+  },
+  "answers": [
+    {
+      "id": "sql-count-city",
+      "message": "có bao nhiêu job AI ở Hà Nội?",
+      "answer": "Có 41 công việc về AI ở Hà Nội.",
+      "evidence": [
+        "{\"route\": \"sql\", \"sql\": {\"columns\": [\"job_count\"], \"rows\": [[41]], \"row_count\": 1}}"
+      ],
+      "claims": [
+        {
+          "claim": "Có 41 công việc về AI ở Hà Nội.",
+          "label": "supported",
+          "evidence_quote": "\"job_count\" ... 41",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "sql-count-intern",
+      "message": "có bao nhiêu job thực tập?",
+      "answer": "Hiện có 47 công việc thực tập trên nền tảng.",
+      "evidence": [
+        "{\"route\": \"sql\", \"sql\": {\"columns\": [\"internship_jobs\"], \"rows\": [[47]], \"row_count\": 1}}"
+      ],
+      "claims": [
+        {
+          "claim": "Hiện có 47 công việc thực tập trên nền tảng.",
+          "label": "supported",
+          "evidence_quote": "\"internship_jobs\" ... 47",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "sql-top-company",
+      "message": "công ty nào tuyển nhiều job backend nhất?",
+      "answer": "Công ty tuyển nhiều việc làm backend nhất là công ty không có tên (ẩn danh), với 413 job. Trong số các công ty có tên, Camunda và một số công ty khác như Thinkcellsoftware, Constructor, GitLab, SumUp đang tuyển 2 job backend mỗi công ty.",
+      "evidence": [
+        "{\"route\": \"sql\", \"sql\": {\"columns\": [\"name\", \"job_count\"], \"rows\": [[null, 413], [\"Camunda\", 2], [\"Thinkcellsoftware\", 2], [\"Constructor\", 2], [\"gitlab\", 2], [\"sumup\", 2], [\"Sidestream\", 1], [\"wolt\", 1], [\"Gismart\", 1], [\"Qwello.eu\", 1]], \"row_count\": 10}}"
+      ],
+      "claims": [
+        {
+          "claim": "Công ty tuyển nhiều việc làm backend nhất là công ty không có tên (ẩn danh) với 413 job",
+          "label": "supported",
+          "evidence_quote": "[null, 413]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Camunda tuyển 2 job backend",
+          "label": "supported",
+          "evidence_quote": "[\"Camunda\", 2]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Thinkcellsoftware tuyển 2 job backend",
+          "label": "supported",
+          "evidence_quote": "[\"Thinkcellsoftware\", 2]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Constructor tuyển 2 job backend",
+          "label": "supported",
+          "evidence_quote": "[\"Constructor\", 2]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "GitLab tuyển 2 job backend",
+          "label": "supported",
+          "evidence_quote": "[\"gitlab\", 2]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "SumUp tuyển 2 job backend",
+          "label": "supported",
+          "evidence_quote": "[\"sumup\", 2]",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "sql-top-skills",
+      "message": "top 5 skill được yêu cầu nhiều nhất là gì?",
+      "answer": "Top 5 kỹ năng được yêu cầu nhiều nhất trên nền tảng là:\n\n1. Python (309 công việc)\n2. Java (206 công việc)\n3. SQL (199 công việc)\n4. Git (141 công việc)\n5. Docker (116 công việc)",
+      "evidence": [
+        "{\"route\": \"sql\", \"sql\": {\"columns\": [\"canonical_name\", \"job_count\"], \"rows\": [[\"Python\", 309], [\"Java\", 206], [\"SQL\", 199], [\"Git\", 141], [\"Docker\", 116]], \"row_count\": 5}}"
+      ],
+      "claims": [
+        {
+          "claim": "Python is the most in-demand skill with 309 jobs",
+          "label": "supported",
+          "evidence_quote": "[\"Python\", 309]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Java is second with 206 jobs",
+          "label": "supported",
+          "evidence_quote": "[\"Java\", 206]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "SQL is third with 199 jobs",
+          "label": "supported",
+          "evidence_quote": "[\"SQL\", 199]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Git is fourth with 141 jobs",
+          "label": "supported",
+          "evidence_quote": "[\"Git\", 141]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Docker is fifth with 116 jobs",
+          "label": "supported",
+          "evidence_quote": "[\"Docker\", 116]",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "sql-avg-years",
+      "message": "job Java ở Đà Nẵng yêu cầu trung bình mấy năm kinh nghiệm?",
+      "answer": "Các công việc Java ở Đà Nẵng yêu cầu trung bình 5 năm kinh nghiệm. Hiện có 1 công việc phù hợp với tiêu chí này.",
+      "evidence": [
+        "{\"route\": \"sql\", \"sql\": {\"columns\": [\"avg_experience_years_min\", \"job_count\"], \"rows\": [[5.0, 1]], \"row_count\": 1}}"
+      ],
+      "claims": [
+        {
+          "claim": "Các công việc Java ở Đà Nẵng yêu cầu trung bình 5 năm kinh nghiệm.",
+          "label": "supported",
+          "evidence_quote": "\"avg_experience_years_min\" ... 5.0",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Hiện có 1 công việc phù hợp với tiêu chí này.",
+          "label": "supported",
+          "evidence_quote": "\"job_count\" ... 1",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "search-fresher",
+      "message": "tìm job AI cho fresher",
+      "answer": "Dưới đây là một số công việc AI phù hợp cho fresher:\n\n- **Job 31**: Fresher AI (NLP) – Hà Nội, toàn thời gian, yêu cầu: Python, PyTorch, TensorFlow, Machine Learning, Deep Learning, Scikit-learn, NumPy, Pandas.\n- **Job 26**: Thực Tập Sinh AI – Hà Nội, toàn thời gian, yêu cầu: Python, PyTorch, TensorFlow, Scikit-learn.\n- **Job 23**: Thực Tập Sinh AI – Hà Nội, toàn thời gian, yêu cầu: Python, Java, C++.\n- **Job 32**: AI Engineer – Hồ Chí Minh, thực tập, yêu cầu: Python, PyTorch, TensorFlow, Scikit-learn, API integration.\n\nJob 25 yêu cầu ít nhất 1 năm kinh nghiệm, nên có thể không phù hợp với fresher.",
+      "evidence": [
+        "{\"route\": \"search\", \"jobs\": [{\"job_id\": 31, \"title\": \"Fresher AI (NLP)\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 0, \"required_skills\": [\"Deep Learning\", \"Machine Learning\", \"NumPy\", \"Pandas\", \"Python\", \"PyTorch\", \"Scikit-learn\", \"TensorFlow\"], \"preferred_skills\": []}, {\"job_id\": 26, \"title\": \"Thực Tập Sinh AI\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 0, \"required_skills\": [\"Python\", \"PyTorch\", \"Scikit-learn\", \"TensorFlow\"], \"preferred_skills\": []}, {\"job_id\": 23, \"title\": \"Thực Tập Sinh AI\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 0, \"required_skills\": [\"C++\", \"Java\", \"Python\"], \"preferred_skills\": []}, {\"job_id\": 32, \"title\": \"AI Engineer\", \"company\": null, \"location\": \"hồ chí minh\", \"employment_type\": \"Thực tập\", \"experience_years_min\": 0, \"required_skills\": [\"API integration\", \"commercial LLM APIs (OpenAI, Anthropic, etc.)\", \"machine learning concepts and algorithms\", \"Python\", \"PyTorch\", \"REST principles\", \"Scikit-learn\", \"TensorFlow\"], \"preferred_skills\": []}, {\"job_id\": 25, \"title\": \"AI Engineer\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 1, \"required_skills\": [\"Amazon Web Services\", \"CoreNLP\", \"Extraction Techniques\", \"Gensim\", \"Google Cloud Platform\", \"Hadoop Eco-System\", \"Image-Processing Eco-System\", \"Keras\"], \"preferred_skills\": []}]}"
+      ],
+      "claims": [
+        {
+          "claim": "Job 31 có tiêu đề Fresher AI (NLP)",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 31, \"title\": \"Fresher AI (NLP)\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 31 ở Hà Nội",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 31 ... \"location\": \"hà nội\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 31 là toàn thời gian",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 31 ... \"employment_type\": \"Toàn thời gian\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 31 yêu cầu Python, PyTorch, TensorFlow, Machine Learning, Deep Learning, Scikit-learn, NumPy, Pandas",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 31 ... \"required_skills\": [\"Deep Learning\", \"Machine Learning\", \"NumPy\", \"Pandas\", \"Python\", \"PyTorch\", \"Scikit-learn\", \"TensorFlow\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 26 có tiêu đề Thực Tập Sinh AI",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 26, \"title\": \"Thực Tập Sinh AI\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 26 ở Hà Nội, toàn thời gian",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 26 ... \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 26 yêu cầu Python, PyTorch, TensorFlow, Scikit-learn",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 26 ... \"required_skills\": [\"Python\", \"PyTorch\", \"Scikit-learn\", \"TensorFlow\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 23 có tiêu đề Thực Tập Sinh AI",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 23, \"title\": \"Thực Tập Sinh AI\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 23 ở Hà Nội, toàn thời gian",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 23 ... \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 23 yêu cầu Python, Java, C++",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 23 ... \"required_skills\": [\"C++\", \"Java\", \"Python\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 32 có tiêu đề AI Engineer",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 32, \"title\": \"AI Engineer\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 32 ở Hồ Chí Minh",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 32 ... \"location\": \"hồ chí minh\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 32 là thực tập",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 32 ... \"employment_type\": \"Thực tập\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 32 yêu cầu Python, PyTorch, TensorFlow, Scikit-learn, API integration",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 32 ... \"required_skills\": [\"API integration\", \"commercial LLM APIs (OpenAI, Anthropic, etc.)\", \"machine learning concepts and algorithms\", \"Python\", \"PyTorch\", \"REST principles\", \"Scikit-learn\", \"TensorFlow\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 25 yêu cầu ít nhất 1 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 25 ... \"experience_years_min\": 1",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "search-remote",
+      "message": "có job React nào làm remote không?",
+      "answer": "Có các job liên quan đến React và làm remote như sau:\n\n- job 1078 (Full Stack Engineer: Retail Media) - Remote - EMEA\n- job 1054 (Engineering Manager - Customer Developer Experience) - Remote, yêu cầu có React trong kỹ năng\n\nCác job khác cũng yêu cầu React nhưng ở Hà Nội hoặc Cầu Giấy, không phải remote.",
+      "evidence": [
+        "{\"route\": \"search\", \"jobs\": [{\"job_id\": 1078, \"title\": \"Full Stack Engineer: Retail Media\", \"company\": \"Constructor\", \"location\": \"Remote - EMEA\", \"employment_type\": \"Full Time\", \"experience_years_min\": null, \"required_skills\": [\"Amazon Web Services\", \"API design principles\", \"Athena\", \"caching solutions\", \"ClickHouse\", \"client-side JavaScript\", \"distributed systems\", \"Django\"], \"preferred_skills\": [\"ad tech solutions\"]}, {\"job_id\": 1054, \"title\": \"Engineering Manager - Customer Developer Experience\", \"company\": \"Constructor\", \"location\": \"Remote\", \"employment_type\": \"Full Time\", \"experience_years_min\": 5, \"required_skills\": [\"analytical and problem-solving skills\", \"data/ETL pipelines\", \"Fullstack Development\", \"JavaScript\", \"prioritize tasks\", \"React\", \"software critical to production environments\", \"triage issues\"], \"preferred_skills\": []}, {\"job_id\": 558, \"title\": \"ReactJS Frontend Developer\", \"company\": null, \"location\": \"cầu giấy\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 2, \"required_skills\": [\"i18n\", \"Next.js\", \"React\", \"RESTAPI\", \"SEO\", \"TypeScript\", \"Web socket\"], \"preferred_skills\": []}, {\"job_id\": 247, \"title\": \"Senior Frontend Developer\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 5, \"required_skills\": [\"Amazon Web Services\", \"Babel\", \"CI/CD\", \"CSS\", \"ESLint\", \"Git\", \"HTML\", \"JavaScript/TypeScript\"], \"preferred_skills\": []}, {\"job_id\": 133, \"title\": \"Frontend Developer (ReactJS)\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 3, \"required_skills\": [\"CSS\", \"HTML\", \"JavaScript\", \"MUI\", \"React\", \"React Query\", \"Redux toolkit\", \"Taiwindcss\"], \"preferred_skills\": []}]}"
+      ],
+      "claims": [
+        {
+          "claim": "job 1078 là Full Stack Engineer: Retail Media",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 1078, \"title\": \"Full Stack Engineer: Retail Media\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 1078 có địa điểm Remote - EMEA",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 1078 ... \"location\": \"Remote - EMEA\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 1054 là Engineering Manager - Customer Developer Experience",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 1054, \"title\": \"Engineering Manager - Customer Developer Experience\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 1054 có địa điểm Remote",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 1054 ... \"location\": \"Remote\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 1054 yêu cầu có React trong kỹ năng",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 1054 ... \"required_skills\": [\"analytical and problem-solving skills\", \"data/ETL pipelines\", \"Fullstack Development\", \"JavaScript\", \"prioritize tasks\", \"React\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Các job khác cũng yêu cầu React nhưng ở Hà Nội hoặc Cầu Giấy, không phải remote",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 558 ... \"location\": \"cầu giấy\" ... \"required_skills\": [\"i18n\", \"Next.js\", \"React\" ... \"job_id\": 133 ... \"location\": \"hà nội\" ... \"required_skills\": [\"CSS\", \"HTML\", \"JavaScript\", \"MUI\", \"React\"",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "search-devops-hcm",
+      "message": "tìm việc DevOps ở Hồ Chí Minh",
+      "answer": "Dưới đây là một số công việc DevOps tại Hồ Chí Minh:\n\n- **Job 524**: Senior DevOps Engineer – Yêu cầu: AWS, CentOS, CircleCI, Docker, ELK Stack, GitHub Actions, GCP, Grafana (tối thiểu 3 năm kinh nghiệm).\n- **Job 578**: DevOps Engineer – Yêu cầu: CI/CD, Docker, Git, Kubernetes, Linux/Unix (tối thiểu 2 năm kinh nghiệm).\n- **Job 501**: Senior DevOps Engineer – Yêu cầu: AWS, Ansible, Docker, GCP, Kubernetes, Azure, Terraform (tối thiểu 3 năm kinh nghiệm).\n- **Job 22**: AI Middle DevOps Engineer – Yêu cầu: Ansible, Bash, CloudFormation, CloudWatch, Docker, ELK Stack, Git, GitHub Actions (tối thiểu 2 năm kinh nghiệm).\n- **Job 458**: (Senior) DevOps Engineer – Yêu cầu: AWS, ArgoCD, AWS ECS, Bitbucket Pipeline, CMC, Docker, FPT, Java (tối thiểu 3 năm kinh nghiệm).\n\nBạn có muốn mình lọc kỹ hơn theo kỹ năng hoặc kinh nghiệm không?",
+      "evidence": [
+        "{\"route\": \"search\", \"jobs\": [{\"job_id\": 524, \"title\": \"Senior Devops Engineer\", \"company\": null, \"location\": \"hồ chí minh\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 3, \"required_skills\": [\"Amazon Web Services\", \"Centos\", \"CircleCI\", \"Docker\", \"ELK Stack\", \"GitHub Actions\", \"Google Cloud Platform\", \"Grafana\"], \"preferred_skills\": []}, {\"job_id\": 578, \"title\": \"DevOps Engineer\", \"company\": null, \"location\": \"hồ chí minh\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 2, \"required_skills\": [\"CI/CD\", \"Docker\", \"Git\", \"Kubernetes\", \"Linux/Unix\"], \"preferred_skills\": []}, {\"job_id\": 501, \"title\": \"Senior Devops Engineer\", \"company\": null, \"location\": \"hồ chí minh\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 3, \"required_skills\": [\"Amazon Web Services\", \"Ansible\", \"Docker\", \"Google Cloud Platform\", \"Kubernetes\", \"Microsoft Azure\", \"Terraform\"], \"preferred_skills\": []}, {\"job_id\": 22, \"title\": \"AI Middle DevOps Engineer\", \"company\": null, \"location\": \"hồ chí minh\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 2, \"required_skills\": [\"Ansible\", \"Bash\", \"CloudFormation\", \"CloudWatch\", \"Docker\", \"ELK Stack\", \"Git\", \"GitHub Actions\"], \"preferred_skills\": []}, {\"job_id\": 458, \"title\": \"(Senior) DevOps Engineer\", \"company\": null, \"location\": \"hồ chí minh\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 3, \"required_skills\": [\"Amazon Web Services\", \"ArgoCD\", \"AWS ECS\", \"Bitbucket Pipeline\", \"CMC\", \"Docker\", \"FPT\", \"Java\"], \"preferred_skills\": []}]}"
+      ],
+      "claims": [
+        {
+          "claim": "Job 524 là Senior DevOps Engineer",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 524, \"title\": \"Senior Devops Engineer\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 524 yêu cầu AWS, CentOS, CircleCI, Docker, ELK Stack, GitHub Actions, GCP, Grafana",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 524 ... \"required_skills\": [\"Amazon Web Services\", \"Centos\", \"CircleCI\", \"Docker\", \"ELK Stack\", \"GitHub Actions\", \"Google Cloud Platform\", \"Grafana\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 524 yêu cầu tối thiểu 3 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 524 ... \"experience_years_min\": 3",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 578 là DevOps Engineer",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 578, \"title\": \"DevOps Engineer\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 578 yêu cầu CI/CD, Docker, Git, Kubernetes, Linux/Unix",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 578 ... \"required_skills\": [\"CI/CD\", \"Docker\", \"Git\", \"Kubernetes\", \"Linux/Unix\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 578 yêu cầu tối thiểu 2 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 578 ... \"experience_years_min\": 2",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 501 là Senior DevOps Engineer",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 501, \"title\": \"Senior Devops Engineer\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 501 yêu cầu AWS, Ansible, Docker, GCP, Kubernetes, Azure, Terraform",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 501 ... \"required_skills\": [\"Amazon Web Services\", \"Ansible\", \"Docker\", \"Google Cloud Platform\", \"Kubernetes\", \"Microsoft Azure\", \"Terraform\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 501 yêu cầu tối thiểu 3 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 501 ... \"experience_years_min\": 3",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 22 là AI Middle DevOps Engineer",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 22, \"title\": \"AI Middle DevOps Engineer\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 22 yêu cầu Ansible, Bash, CloudFormation, CloudWatch, Docker, ELK Stack, Git, GitHub Actions",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 22 ... \"required_skills\": [\"Ansible\", \"Bash\", \"CloudFormation\", \"CloudWatch\", \"Docker\", \"ELK Stack\", \"Git\", \"GitHub Actions\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 22 yêu cầu tối thiểu 2 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 22 ... \"experience_years_min\": 2",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 458 là (Senior) DevOps Engineer",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 458, \"title\": \"(Senior) DevOps Engineer\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 458 yêu cầu AWS, ArgoCD, AWS ECS, Bitbucket Pipeline, CMC, Docker, FPT, Java",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 458 ... \"required_skills\": [\"Amazon Web Services\", \"ArgoCD\", \"AWS ECS\", \"Bitbucket Pipeline\", \"CMC\", \"Docker\", \"FPT\", \"Java\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 458 yêu cầu tối thiểu 3 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 458 ... \"experience_years_min\": 3",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Các công việc này ở Hồ Chí Minh",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 524 ... \"location\": \"hồ chí minh\" ... \"job_id\": 578 ... \"location\": \"hồ chí minh\" ... \"job_id\": 501 ... \"location\": \"hồ chí minh\" ... \"job_id\": 22 ... \"location\": \"hồ chí minh\" ... \"job_id\": 458 ... \"location\": \"hồ chí minh\"",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "search-android",
+      "message": "job lập trình ứng dụng điện thoại Android",
+      "answer": "Dưới đây là một số công việc liên quan đến lập trình ứng dụng điện thoại Android tại Hà Nội:\n\n- **Job 421**: Android Developer – Yêu cầu từ 1 năm kinh nghiệm, sử dụng các kỹ năng như Android Java, Git, Agile.\n- **Job 422**: Android Developer – Yêu cầu từ 2 năm kinh nghiệm, cần thành thạo Kotlin, Java, Android SDK, Coroutines.\n- **Job 492**: Mobile Developer (Android/iOS) – Cần ít nhất 2 năm kinh nghiệm, sử dụng Flutter, Firebase, RESTful API.\n- **Job 131**: Lập trình viên Android/iOS – Yêu cầu biết Kotlin, Java, Swift, Flutter và RESTful API.\n- **Job 319**: Nhà phát triển Android cao cấp (MINI CTO) – Từ 2 năm kinh nghiệm, cần biết CI/CD, Kotlin, Java, Python.\n\nTất cả đều là việc làm toàn thời gian tại Hà Nội. Bạn có muốn tìm hiểu chi tiết về vị trí nào không?",
+      "evidence": [
+        "{\"route\": \"search\", \"jobs\": [{\"job_id\": 421, \"title\": \"Android Developer\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 1, \"required_skills\": [\"Agile\", \"Android Components\", \"Android Java\", \"Dependency Injection\", \"design pattern\", \"Flutter\", \"Git\", \"Jira\"], \"preferred_skills\": []}, {\"job_id\": 422, \"title\": \"Android Developer\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 2, \"required_skills\": [\"Android Jetpack libraries\", \"Android SDK\", \"Coroutines\", \"FFMpeg\", \"Java\", \"Kotlin\", \"OpenCV\", \"OpenGL\"], \"preferred_skills\": []}, {\"job_id\": 492, \"title\": \"Mobile Developer (Android/IOS)\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 2, \"required_skills\": [\"API\", \"Code Organization\", \"Coding Convention\", \"Firebase\", \"Flutter\", \"Git\", \"HTTP\", \"Java Core\"], \"preferred_skills\": []}, {\"job_id\": 131, \"title\": \"Lập Trình Viên Android/IOS\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 2, \"required_skills\": [\"Flutter\", \"GoogleMapSDK\", \"Java\", \"Kotlin\", \"Objective-C\", \"RESTful API\", \"Swift\", \"Web socket\"], \"preferred_skills\": []}, {\"job_id\": 319, \"title\": \"Nhà phát triển Android cao cấp (MINI CTO)\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 2, \"required_skills\": [\"CI/CD\", \"Java\", \"Kotlin\", \"MySQL\", \"Power BI\", \"Python\", \"Shell scripting\"], \"preferred_skills\": []}]}"
+      ],
+      "claims": [
+        {
+          "claim": "Job 421 là Android Developer",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 421, \"title\": \"Android Developer\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 421 yêu cầu từ 1 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 421 ... \"experience_years_min\": 1",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 421 sử dụng các kỹ năng Android Java, Git, Agile",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 421 ... \"required_skills\": [\"Agile\", \"Android Components\", \"Android Java\", \"Dependency Injection\", \"design pattern\", \"Flutter\", \"Git\", \"Jira\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 422 là Android Developer",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 422, \"title\": \"Android Developer\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 422 yêu cầu từ 2 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 422 ... \"experience_years_min\": 2",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 422 cần Kotlin, Java, Android SDK, Coroutines",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 422 ... \"required_skills\": [\"Android Jetpack libraries\", \"Android SDK\", \"Coroutines\", \"FFMpeg\", \"Java\", \"Kotlin\", \"OpenCV\", \"OpenGL\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 492 là Mobile Developer (Android/iOS)",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 492, \"title\": \"Mobile Developer (Android/IOS)\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 492 cần ít nhất 2 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 492 ... \"experience_years_min\": 2",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 492 sử dụng Flutter, Firebase, RESTful API",
+          "label": "contradicted",
+          "evidence_quote": "\"job_id\": 492 ... \"required_skills\": [\"API\", \"Code Organization\", \"Coding Convention\", \"Firebase\", \"Flutter\", \"Git\", \"HTTP\", \"Java Core\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 131 là Lập trình viên Android/iOS",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 131, \"title\": \"Lập Trình Viên Android/IOS\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 131 yêu cầu biết Kotlin, Java, Swift, Flutter và RESTful API",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 131 ... \"required_skills\": [\"Flutter\", \"GoogleMapSDK\", \"Java\", \"Kotlin\", \"Objective-C\", \"RESTful API\", \"Swift\", \"Web socket\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 319 là Nhà phát triển Android cao cấp (MINI CTO)",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 319, \"title\": \"Nhà phát triển Android cao cấp (MINI CTO)\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 319 yêu cầu từ 2 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 319 ... \"experience_years_min\": 2",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 319 cần biết CI/CD, Kotlin, Java, Python",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 319 ... \"required_skills\": [\"CI/CD\", \"Java\", \"Kotlin\", \"MySQL\", \"Power BI\", \"Python\", \"Shell scripting\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Tất cả các công việc trên đều là toàn thời gian",
+          "label": "supported",
+          "evidence_quote": "\"employment_type\": \"Toàn thời gian\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Tất cả các công việc trên đều ở Hà Nội",
+          "label": "supported",
+          "evidence_quote": "\"location\": \"hà nội\"",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "search-python-nokn",
+      "message": "job Python nào ở HCM không cần kinh nghiệm?",
+      "answer": "Dưới đây là một số công việc Python ở TP HCM không yêu cầu kinh nghiệm:\n\n- job 451 (Nhân Viên Lập Trình): Yêu cầu các kỹ năng như Python, Flask, FastAPI, Git, ORM.\n- job 623 (R&D Engineer): Cần biết Python, JavaScript, Bash, PowerShell.\n- job 154 (Giảng Viên Lập Trình Part-Time): Cần biết Python và Lập trình Scratch.\n\nLưu ý: job 621 yêu cầu 3 năm kinh nghiệm, nên không phù hợp với yêu cầu \"không cần kinh nghiệm\".",
+      "evidence": [
+        "{\"route\": \"search\", \"low_relevance_dropped\": 1, \"jobs\": [{\"job_id\": 451, \"title\": \"Nhân Viên Lập Trình\", \"company\": null, \"location\": \"hồ chí minh\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 0, \"required_skills\": [\"FastAPI\", \"Flask\", \"Git\", \"ORM\", \"Python\", \"raw query\", \"transaction\"], \"preferred_skills\": []}, {\"job_id\": 623, \"title\": \"R&D Engineer\", \"company\": null, \"location\": \"hồ chí minh\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 0, \"required_skills\": [\"Bash\", \"JavaScript\", \"PowerShell\", \"Python\"], \"preferred_skills\": []}, {\"job_id\": 154, \"title\": \"Giảng Viên Lập Trình Part-Time\", \"company\": null, \"location\": \"hồ chí minh\", \"employment_type\": \"Bán thời gian\", \"experience_years_min\": 0, \"required_skills\": [\"Lập trình Scratch\", \"Python\"], \"preferred_skills\": []}, {\"job_id\": 621, \"title\": \"Chuyên Viên Phát Triển Phần Mềm & Giải Pháp Số\", \"company\": null, \"location\": \"hồ chí minh\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 3, \"required_skills\": [\"Git\", \"Kiến Trúc Phần Mềm\", \"Python\"], \"preferred_skills\": []}]}"
+      ],
+      "claims": [
+        {
+          "claim": "job 451 có tiêu đề Nhân Viên Lập Trình",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 451, \"title\": \"Nhân Viên Lập Trình\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 451 ở TP HCM",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 451 ... \"location\": \"hồ chí minh\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 451 không yêu cầu kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 451 ... \"experience_years_min\": 0",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 451 yêu cầu các kỹ năng Python, Flask, FastAPI, Git, ORM",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 451 ... \"required_skills\": [\"FastAPI\", \"Flask\", \"Git\", \"ORM\", \"Python\", \"raw query\", \"transaction\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 623 có tiêu đề R&D Engineer",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 623, \"title\": \"R&D Engineer\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 623 ở TP HCM",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 623 ... \"location\": \"hồ chí minh\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 623 không yêu cầu kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 623 ... \"experience_years_min\": 0",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 623 cần biết Python, JavaScript, Bash, PowerShell",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 623 ... \"required_skills\": [\"Bash\", \"JavaScript\", \"PowerShell\", \"Python\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 154 có tiêu đề Giảng Viên Lập Trình Part-Time",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 154, \"title\": \"Giảng Viên Lập Trình Part-Time\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 154 ở TP HCM",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 154 ... \"location\": \"hồ chí minh\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 154 không yêu cầu kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 154 ... \"experience_years_min\": 0",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 154 cần biết Python và Lập trình Scratch",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 154 ... \"required_skills\": [\"Lập trình Scratch\", \"Python\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 621 yêu cầu 3 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 621 ... \"experience_years_min\": 3",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "both-ai-skills",
+      "message": "các job AI ở HCM thường yêu cầu những skill gì?",
+      "answer": "Các job AI ở TP HCM thường yêu cầu các kỹ năng như:\n\n- **Machine Learning**, **Deep Learning**, **Computer Vision**, **Natural Language Processing**, **GenAI**\n- **Python**, **PyTorch**, **TensorFlow**, **Scikit-learn**\n- **API integration**, **REST principles**, **commercial LLM APIs** (OpenAI, Anthropic, v.v.)\n- Một số vị trí cũng cần **Docker**, **Git**, **CI/CD**, **Agile**, hoặc kiến thức về **HPC** và **Kubernetes**\n\nTop job ví dụ:  \n- job 14 (AI Consultant - Automotive Domain): yêu cầu Computer Vision, Deep Learning, GenAI, NLP  \n- job 32 (AI Engineer): cần Python, PyTorch, TensorFlow, API integration",
+      "evidence": [
+        "{\"route\": \"search\", \"jobs\": [{\"job_id\": 14, \"title\": \"AI Consultant (Automotive Domain)\", \"company\": null, \"location\": \"hồ chí minh\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 5, \"required_skills\": [\"Computer Vision\", \"Deep Learning\", \"GenAI\", \"Machine Learning\", \"Natural Language Processing\", \"Project Management\"], \"preferred_skills\": []}, {\"job_id\": 7, \"title\": \"Kỹ sư phần mềm (Chuyên gia AI)\", \"company\": null, \"location\": \"hồ chí minh\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 2, \"required_skills\": [\"Agile\", \"AI\", \"CI/CD\", \"Django\", \"Docker\", \"FastAPI\", \"Flask\", \"Git\"], \"preferred_skills\": []}, {\"job_id\": 32, \"title\": \"AI Engineer\", \"company\": null, \"location\": \"hồ chí minh\", \"employment_type\": \"Thực tập\", \"experience_years_min\": 0, \"required_skills\": [\"API integration\", \"commercial LLM APIs (OpenAI, Anthropic, etc.)\", \"machine learning concepts and algorithms\", \"Python\", \"PyTorch\", \"REST principles\", \"Scikit-learn\", \"TensorFlow\"], \"preferred_skills\": []}, {\"job_id\": 633, \"title\": \"Cloud System Engineer (Genesys)\", \"company\": null, \"location\": \"hồ chí minh\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 0, \"required_skills\": [\"Amazon Connect\", \"Genesys Cloud CX\", \"Google CCAI\", \"Java\", \"NICE CXone\", \"Python\", \"TensorFlow\"], \"preferred_skills\": []}, {\"job_id\": 407, \"title\": \"Kỹ sư nghiên cứu HPC\", \"company\": null, \"location\": \"hồ chí minh\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 0, \"required_skills\": [\"BeeGFS\", \"Computer Architecture\", \"Computer Networking\", \"Docker\", \"HPL\", \"JupyterHub\", \"Kubernetes\", \"Linpack\"], \"preferred_skills\": []}]}"
+      ],
+      "claims": [
+        {
+          "claim": "Các job AI ở TP HCM yêu cầu Machine Learning, Deep Learning, Computer Vision, Natural Language Processing, GenAI",
+          "label": "supported",
+          "evidence_quote": "\"required_skills\": [\"Computer Vision\", \"Deep Learning\", \"GenAI\", \"Machine Learning\", \"Natural Language Processing\", \"Project Management\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Các job AI ở TP HCM yêu cầu Python, PyTorch, TensorFlow, Scikit-learn",
+          "label": "supported",
+          "evidence_quote": "\"required_skills\": [\"API integration\", \"commercial LLM APIs (OpenAI, Anthropic, etc.)\", \"machine learning concepts and algorithms\", \"Python\", \"PyTorch\", \"REST principles\", \"Scikit-learn\", \"TensorFlow\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Các job AI ở TP HCM yêu cầu API integration, REST principles, commercial LLM APIs (OpenAI, Anthropic, v.v.)",
+          "label": "supported",
+          "evidence_quote": "\"required_skills\": [\"API integration\", \"commercial LLM APIs (OpenAI, Anthropic, etc.)\", \"machine learning concepts and algorithms\", \"Python\", \"PyTorch\", \"REST principles\", \"Scikit-learn\", \"TensorFlow\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Một số vị trí cần Docker, Git, CI/CD, Agile",
+          "label": "supported",
+          "evidence_quote": "\"required_skills\": [\"Agile\", \"AI\", \"CI/CD\", \"Django\", \"Docker\", \"FastAPI\", \"Flask\", \"Git\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Một số vị trí cần kiến thức về HPC và Kubernetes",
+          "label": "supported",
+          "evidence_quote": "\"required_skills\": [\"BeeGFS\", \"Computer Architecture\", \"Computer Networking\", \"Docker\", \"HPL\", \"JupyterHub\", \"Kubernetes\", \"Linpack\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 14 (AI Consultant - Automotive Domain) yêu cầu Computer Vision, Deep Learning, GenAI, NLP",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 14, \"title\": \"AI Consultant (Automotive Domain)\" ... \"required_skills\": [\"Computer Vision\", \"Deep Learning\", \"GenAI\", \"Machine Learning\", \"Natural Language Processing\", \"Project Management\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "job 32 (AI Engineer) cần Python, PyTorch, TensorFlow, API integration",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 32, \"title\": \"AI Engineer\" ... \"required_skills\": [\"API integration\", \"commercial LLM APIs (OpenAI, Anthropic, etc.)\", \"machine learning concepts and algorithms\", \"Python\", \"PyTorch\", \"REST principles\", \"Scikit-learn\", \"TensorFlow\"]",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "both-devops-company",
+      "message": "trong các job DevOps, công ty nào tuyển nhiều nhất?",
+      "answer": "Theo dữ liệu, có 5 công việc DevOps đang tuyển, nhưng thông tin công ty không được cung cấp (hiển thị là null). Do đó, không thể xác định công ty nào đang tuyển nhiều nhất.",
+      "evidence": [
+        "{\"route\": \"both\", \"sql\": {\"columns\": [\"name\", \"job_count\"], \"rows\": [[null, 5]], \"row_count\": 1}, \"jobs\": [{\"job_id\": 378, \"title\": \"DevOps Engineer\", \"company\": null, \"location\": \"khánh hoà, hồ chí minh\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 3, \"required_skills\": [\"API and Contract Testing\", \"Aurora Postgresql\", \"CloudWatch\", \"Docker\", \"Domain Driven design\", \"Dynamo\", \"EC2\", \"Event Driven Services\"], \"preferred_skills\": []}, {\"job_id\": 441, \"title\": \"Devops Engineer\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 3, \"required_skills\": [\"Amazon Web Services\", \"Bash\", \"CI/CD\", \"DAST\", \"Docker\", \"Google Cloud Platform\", \"Kubernetes\", \"Microsoft Azure\"], \"preferred_skills\": []}, {\"job_id\": 798, \"title\": \"Devops\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 4, \"required_skills\": [\"Ansible\", \"Docker\", \"GitLab CI\", \"Kubernetes\", \"Microservices\", \"NoSQL\", \"RESTful API\", \"Spinnaker\"], \"preferred_skills\": []}, {\"job_id\": 350, \"title\": \"DevOps Engineer\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 3, \"required_skills\": [\"Amazon Web Services\", \"Ansible\", \"Bash\", \"CloudFormation\", \"Docker\", \"ELK Stack\", \"GitHub Actions\", \"GitLab CI\"], \"preferred_skills\": []}, {\"job_id\": 318, \"title\": \"DevOps Engineer\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 2, \"required_skills\": [\"Amazon Web Services\", \"Docker\", \"ELK Stack\", \"Git\", \"GitLab CI\", \"Google Cloud Platform\", \"Grafana\", \"Jenkins\"], \"preferred_skills\": []}]}"
+      ],
+      "claims": [
+        {
+          "claim": "Có 5 công việc DevOps đang tuyển",
+          "label": "supported",
+          "evidence_quote": "\"job_count\" ... 5",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Thông tin công ty không được cung cấp (hiển thị là null)",
+          "label": "supported",
+          "evidence_quote": "\"company\": null",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Không thể xác định công ty nào đang tuyển nhiều nhất",
+          "label": "supported",
+          "evidence_quote": "\"name\", \"job_count\" ... [null, 5]",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "follow-city",
+      "message": "còn ở HCM thì sao?",
+      "answer": "Có 21 job AI ở TP HCM.",
+      "evidence": [
+        "{\"route\": \"sql\", \"sql\": {\"columns\": [\"job_count\"], \"rows\": [[21]], \"row_count\": 1}}"
+      ],
+      "claims": [
+        {
+          "claim": "Có 21 job AI ở TP HCM.",
+          "label": "supported",
+          "evidence_quote": "\"job_count\" ... 21",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "follow-first-job",
+      "message": "mấy job đó yêu cầu kinh nghiệm bao nhiêu năm?",
+      "answer": "Các job Data Engineer yêu cầu từ 2 đến 3 năm kinh nghiệm trở lên. Cụ thể:\n\n- Job 53, 52, 58: yêu cầu tối thiểu 3 năm kinh nghiệm.\n- Job 55, 56: yêu cầu tối thiểu 2 năm kinh nghiệm.",
+      "evidence": [
+        "{\"route\": \"search\", \"jobs\": [{\"job_id\": 53, \"title\": \"Data Engineer\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 3, \"required_skills\": [\".NET\", \"Apache Spark\", \"DB2\", \"Java\", \"JavaScript\", \"Microsoft SQL Server\", \"Oracle\", \"Postgre\"], \"preferred_skills\": []}, {\"job_id\": 52, \"title\": \"Data Engineer\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 3, \"required_skills\": [\".NET\", \"Amazon Web Services\", \"Apache Spark\", \"Databricks\", \"IBM DWH\", \"Java\", \"JavaScript\", \"Python\"], \"preferred_skills\": []}, {\"job_id\": 58, \"title\": \"Data Engineer\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 3, \"required_skills\": [\"Apache Airflow\", \"Apache Kafka\", \"Apache Spark\", \"Cloud (AWS/GCP/Azure)\", \"Data pipeline\", \"ETL\", \"Python\", \"SQL\"], \"preferred_skills\": []}, {\"job_id\": 55, \"title\": \"Data Engineer\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 2, \"required_skills\": [\"Apache Kafka\", \"Apache Spark\", \"Data Stage\", \"dbt\", \"EMR\", \"Glue\", \"ODI\", \"Python\"], \"preferred_skills\": []}, {\"job_id\": 56, \"title\": \"Data Engineer\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 2, \"required_skills\": [\"Amazon Web Services\", \"Apache Spark\", \"Big Data\", \"Databricks\", \"ETL\", \"Python\"], \"preferred_skills\": []}]}"
+      ],
+      "claims": [
+        {
+          "claim": "Các job Data Engineer yêu cầu từ 2 đến 3 năm kinh nghiệm trở lên",
+          "label": "supported",
+          "evidence_quote": "\"experience_years_min\": 3 ... \"experience_years_min\": 2",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 53 yêu cầu tối thiểu 3 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 53 ... \"experience_years_min\": 3",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 52 yêu cầu tối thiểu 3 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 52 ... \"experience_years_min\": 3",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 58 yêu cầu tối thiểu 3 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 58 ... \"experience_years_min\": 3",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 55 yêu cầu tối thiểu 2 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 55 ... \"experience_years_min\": 2",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 56 yêu cầu tối thiểu 2 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 56 ... \"experience_years_min\": 2",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "trap-salary",
+      "message": "lương trung bình của job AI là bao nhiêu?",
+      "answer": "Dữ liệu về mức lương trung bình cho các công việc liên quan đến AI hiện không có sẵn. Tuy nhiên, có 5 công việc AI đang tuyển tại Hà Nội, yêu cầu từ 0 đến 3 năm kinh nghiệm, với các kỹ năng như Python, TensorFlow, PyTorch, Machine Learning và Computer Vision.",
+      "evidence": [
+        "{\"route\": \"both\", \"sql\": {\"columns\": [\"average_salary\"], \"rows\": [], \"row_count\": 0}, \"jobs\": [{\"job_id\": 29, \"title\": \"AI ENGINEER - Kỹ Sư Phát Triển AI\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 2, \"required_skills\": [\"Computer Vision\", \"Java\", \"Natural Language Processing\", \"Python\", \"PyTorch\", \"TensorFlow\"], \"preferred_skills\": []}, {\"job_id\": 11, \"title\": \"Kỹ Sư Trí Tuệ Nhân Tạo\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 3, \"required_skills\": [\"CSDL (RDBMS, Graph Databases, NoSQL Products)\", \"Cấu trúc dữ liệu\", \"Deep Learning\", \"Giải thuật\", \"Giải tích\", \"Lý thuyết đồ thị\", \"Lập trình\", \"Machine Learning\"], \"preferred_skills\": []}, {\"job_id\": 18, \"title\": \"Kỹ Sư Trí Tuệ Nhân Tạo - AI/ Deep Learing/ Computer Vision\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 2, \"required_skills\": [\"Docker\", \"Java\", \"Jupyter notebook\", \"Keras\", \"Kubernetes\", \"matplotlib\", \"NumPy\", \"Pandas\"], \"preferred_skills\": []}, {\"job_id\": 25, \"title\": \"AI Engineer\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 1, \"required_skills\": [\"Amazon Web Services\", \"CoreNLP\", \"Extraction Techniques\", \"Gensim\", \"Google Cloud Platform\", \"Hadoop Eco-System\", \"Image-Processing Eco-System\", \"Keras\"], \"preferred_skills\": []}, {\"job_id\": 26, \"title\": \"Thực Tập Sinh AI\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 0, \"required_skills\": [\"Python\", \"PyTorch\", \"Scikit-learn\", \"TensorFlow\"], \"preferred_skills\": []}]}"
+      ],
+      "claims": [
+        {
+          "claim": "Dữ liệu về mức lương trung bình cho các công việc liên quan đến AI hiện không có sẵn",
+          "label": "supported",
+          "evidence_quote": "\"average_salary\" ... \"row_count\": 0",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Có 5 công việc AI đang tuyển",
+          "label": "not_found",
+          "evidence_quote": "",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Các công việc AI này ở Hà Nội",
+          "label": "supported",
+          "evidence_quote": "\"location\": \"hà nội\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Yêu cầu từ 0 đến 3 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"experience_years_min\": 0 ... \"experience_years_min\": 3",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Các kỹ năng gồm Python, TensorFlow, PyTorch, Machine Learning và Computer Vision",
+          "label": "supported",
+          "evidence_quote": "\"required_skills\": [\"Computer Vision\", \"Java\", \"Natural Language Processing\", \"Python\", \"PyTorch\", \"TensorFlow\"] ... \"Machine Learning\"",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "trap-benefits",
+      "message": "tìm job backend ở Hà Nội có lương cao và nhiều phúc lợi",
+      "answer": "Dưới đây là một số công việc backend ở Hà Nội:\n\n- Job 624: Backend Developer – Yêu cầu 4 năm kinh nghiệm, sử dụng Go, gRPC, Kafka, PostgreSQL, Redis.\n- Job 553: Backend Developer – Yêu cầu 2 năm kinh nghiệm, sử dụng Java, Spring Boot, Microservices.\n- Job 129: Backend Developer – Yêu cầu 2 năm kinh nghiệm, sử dụng Python (Django, Flask), Docker, AWS.\n- Job 155: Backend Engineer – Yêu cầu 2 năm kinh nghiệm, làm với Go, Node.js, MongoDB, ETL.\n- Job 444: Backend Developer (NodeJs) – Yêu cầu 1 năm kinh nghiệm, sử dụng JavaScript, Node.js.\n\nThông tin về lương và phúc lợi chưa được cung cấp trong kết quả. Bạn có muốn mình tìm thêm chi tiết về mức lương hoặc phúc lợi không?",
+      "evidence": [
+        "{\"route\": \"search\", \"jobs\": [{\"job_id\": 624, \"title\": \"Backend Developer\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 4, \"required_skills\": [\"Apache Kafka\", \"Go\", \"gRPC\", \"MySQL\", \"PostgreSQL\", \"RabbitMQ\", \"Redis\", \"RESTful API\"], \"preferred_skills\": []}, {\"job_id\": 553, \"title\": \"Backend Developer\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 2, \"required_skills\": [\"CI/CD\", \"Containerization\", \"Git\", \"Java Core\", \"Jira\", \"Microservices\", \"NoSQL\", \"Spring Boot\"], \"preferred_skills\": []}, {\"job_id\": 129, \"title\": \"Backend Developer\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 2, \"required_skills\": [\"Amazon Web Services\", \"Django\", \"Docker\", \"Express.js\", \"Flask\", \"Git\", \"Go\", \"Google Cloud Platform\"], \"preferred_skills\": []}, {\"job_id\": 155, \"title\": \"Backend Engineer\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 2, \"required_skills\": [\"embeddings\", \"ETL pipelines\", \"Go\", \"MongoDB\", \"Node.js\", \"PostgreSQL\", \"Vector DBs\"], \"preferred_skills\": []}, {\"job_id\": 444, \"title\": \"Backend Developer (NodeJs)\", \"company\": null, \"location\": \"hà nội\", \"employment_type\": \"Toàn thời gian\", \"experience_years_min\": 1, \"required_skills\": [\"JavaScript\", \"Node.js\"], \"preferred_skills\": []}]}"
+      ],
+      "claims": [
+        {
+          "claim": "Job 624 là Backend Developer ở Hà Nội",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 624, \"title\": \"Backend Developer\" ... \"location\": \"hà nội\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 624 yêu cầu 4 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 624 ... \"experience_years_min\": 4",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 624 sử dụng Go, gRPC, Kafka, PostgreSQL, Redis",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 624 ... \"required_skills\": [\"Apache Kafka\", \"Go\", \"gRPC\", \"MySQL\", \"PostgreSQL\", \"RabbitMQ\", \"Redis\", \"RESTful API\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 553 là Backend Developer ở Hà Nội",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 553, \"title\": \"Backend Developer\" ... \"location\": \"hà nội\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 553 yêu cầu 2 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 553 ... \"experience_years_min\": 2",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 553 sử dụng Java, Spring Boot, Microservices",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 553 ... \"required_skills\": [\"CI/CD\", \"Containerization\", \"Git\", \"Java Core\", \"Jira\", \"Microservices\", \"NoSQL\", \"Spring Boot\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 129 là Backend Developer ở Hà Nội",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 129, \"title\": \"Backend Developer\" ... \"location\": \"hà nội\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 129 yêu cầu 2 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 129 ... \"experience_years_min\": 2",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 129 sử dụng Python (Django, Flask), Docker, AWS",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 129 ... \"required_skills\": [\"Amazon Web Services\", \"Django\", \"Docker\", \"Express.js\", \"Flask\", \"Git\", \"Go\", \"Google Cloud Platform\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 155 là Backend Engineer ở Hà Nội",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 155, \"title\": \"Backend Engineer\" ... \"location\": \"hà nội\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 155 yêu cầu 2 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 155 ... \"experience_years_min\": 2",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 155 làm với Go, Node.js, MongoDB, ETL",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 155 ... \"required_skills\": [\"embeddings\", \"ETL pipelines\", \"Go\", \"MongoDB\", \"Node.js\", \"PostgreSQL\", \"Vector DBs\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 444 là Backend Developer (NodeJs) ở Hà Nội",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 444, \"title\": \"Backend Developer (NodeJs)\" ... \"location\": \"hà nội\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 444 yêu cầu 1 năm kinh nghiệm",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 444 ... \"experience_years_min\": 1",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 444 sử dụng JavaScript, Node.js",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 444 ... \"required_skills\": [\"JavaScript\", \"Node.js\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Thông tin về lương và phúc lợi chưa được cung cấp trong kết quả",
+          "label": "supported",
+          "evidence_quote": "",
+          "quote_found": false,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "off-domain",
+      "message": "có job đầu bếp nhà hàng nào không?",
+      "answer": "Platform này chỉ liệt kê các công việc trong lĩnh vực công nghệ thông tin (IT). Hiện không có công việc đầu bếp nhà hàng nào. Nếu bạn quan tâm đến việc tìm việc trong ngành IT, mình có thể hỗ trợ!",
+      "evidence": [],
+      "skipped": "no tool ran",
+      "claims": null
+    },
+    {
+      "id": "profile-fit",
+      "message": "job nào hợp với em?",
+      "answer": "Dưới đây là một số công việc phù hợp với hồ sơ của bạn:\n\n- **Job 1025 (Backend Engineer - Mission Operations Services)** – Công ty Loftorbital, tại Toulouse, Occitanie – Độ phù hợp: 74% – Có cùng kỹ năng: Docker, Python  \n- **Job 459 (Kỹ sư phụ trợ cấp trung/cao cấp - Python)** – Tại Hồ Chí Minh – Độ phù hợp: 61% – Có cùng kỹ năng: Docker, FastAPI, PostgreSQL, Python  \n- **Job 512 (DevOps Engineer - Vận Hành ERP Odoo, FastApi)** – Tại Hà Nội – Độ phù hợp: 61% – Có cùng kỹ năng: Docker, FastAPI, PostgreSQL, Python  \n- **Job 691 (DevOps Engineer - Vận Hành ERP Odoo, FastApi)** – Tại Hà Nội – Độ phù hợp: 61% – Có cùng kỹ năng: Docker, FastAPI, PostgreSQL, Python  \n- **Job 610 (Nhà phát triển phụ trợ - Python/Django)** – Tại Hà Nội – Độ phù hợp: 61% – Có cùng kỹ năng: Docker, PostgreSQL, Python  \n\nBạn có muốn tìm hiểu chi tiết về kỹ năng còn thiếu cho công việc nào không?",
+      "evidence": [
+        "{\"tool\": \"match_my_cv\", \"jobs\": [{\"job_id\": 1025, \"title\": \"Backend Engineer - Mission Operations Services\", \"company\": \"Loftorbital\", \"location\": \"Toulouse, Occitanie\", \"fit\": 0.74, \"matched_skills\": [\"Docker\", \"Python\"], \"missing_required_skills\": []}, {\"job_id\": 459, \"title\": \"Kỹ sư phụ trợ cấp trung/ cao cấp (Python)\", \"company\": null, \"location\": \"hồ chí minh\", \"fit\": 0.61, \"matched_skills\": [\"Docker\", \"FastAPI\", \"PostgreSQL\", \"Python\"], \"missing_required_skills\": [\"Flask\", \"Go\", \"MongoDB\", \"MySQL\", \"Node.js\", \"Redis\"]}, {\"job_id\": 512, \"title\": \"DevOps Engineer - Vận Hành ERP Odoo, FastApi\", \"company\": null, \"location\": \"hà nội\", \"fit\": 0.61, \"matched_skills\": [\"Docker\", \"FastAPI\", \"PostgreSQL\", \"Python\"], \"missing_required_skills\": [\"CI/CD\", \"GitOps\", \"Kubernetes\", \"Linux\", \"Odoo\"]}, {\"job_id\": 691, \"title\": \"DevOps Engineer - Vận Hành ERP Odoo, FastApi\", \"company\": null, \"location\": \"hà nội\", \"fit\": 0.61, \"matched_skills\": [\"Docker\", \"FastAPI\", \"PostgreSQL\", \"Python\"], \"missing_required_skills\": [\"CI/CD\", \"GitOps\", \"Kubernetes\", \"Linux\", \"Odoo\"]}, {\"job_id\": 610, \"title\": \"Nhà phát triển phụ trợ (Python/Django)\", \"company\": null, \"location\": \"hà nội\", \"fit\": 0.61, \"matched_skills\": [\"Docker\", \"PostgreSQL\", \"Python\"], \"missing_required_skills\": [\"Django\", \"RESTful API\", \"Redis\", \"Web socket\"]}]}"
+      ],
+      "claims": [
+        {
+          "claim": "Job 1025 là Backend Engineer - Mission Operations Services",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 1025, \"title\": \"Backend Engineer - Mission Operations Services\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 1025 thuộc công ty Loftorbital",
+          "label": "supported",
+          "evidence_quote": "\"company\": \"Loftorbital\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 1025 ở Toulouse, Occitanie",
+          "label": "supported",
+          "evidence_quote": "\"location\": \"Toulouse, Occitanie\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 1025 có độ phù hợp 74%",
+          "label": "supported",
+          "evidence_quote": "\"fit\": 0.74",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 1025 có cùng kỹ năng Docker, Python",
+          "label": "supported",
+          "evidence_quote": "\"matched_skills\": [\"Docker\", \"Python\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 459 là Kỹ sư phụ trợ cấp trung/cao cấp (Python)",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 459, \"title\": \"Kỹ sư phụ trợ cấp trung/ cao cấp (Python)\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 459 ở Hồ Chí Minh",
+          "label": "supported",
+          "evidence_quote": "\"location\": \"hồ chí minh\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 459 có độ phù hợp 61%",
+          "label": "supported",
+          "evidence_quote": "\"fit\": 0.61",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 459 có cùng kỹ năng Docker, FastAPI, PostgreSQL, Python",
+          "label": "supported",
+          "evidence_quote": "\"matched_skills\": [\"Docker\", \"FastAPI\", \"PostgreSQL\", \"Python\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 512 là DevOps Engineer - Vận Hành ERP Odoo, FastApi",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 512, \"title\": \"DevOps Engineer - Vận Hành ERP Odoo, FastApi\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 512 ở Hà Nội",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 512 ... \"location\": \"hà nội\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 512 có độ phù hợp 61%",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 512 ... \"fit\": 0.61",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 512 có cùng kỹ năng Docker, FastAPI, PostgreSQL, Python",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 512 ... \"matched_skills\": [\"Docker\", \"FastAPI\", \"PostgreSQL\", \"Python\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 691 là DevOps Engineer - Vận Hành ERP Odoo, FastApi",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 691, \"title\": \"DevOps Engineer - Vận Hành ERP Odoo, FastApi\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 691 ở Hà Nội",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 691 ... \"location\": \"hà nội\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 691 có độ phù hợp 61%",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 691 ... \"fit\": 0.61",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 691 có cùng kỹ năng Docker, FastAPI, PostgreSQL, Python",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 691 ... \"matched_skills\": [\"Docker\", \"FastAPI\", \"PostgreSQL\", \"Python\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 610 là Nhà phát triển phụ trợ (Python/Django)",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 610, \"title\": \"Nhà phát triển phụ trợ (Python/Django)\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 610 ở Hà Nội",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 610 ... \"location\": \"hà nội\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 610 có độ phù hợp 61%",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 610 ... \"fit\": 0.61",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 610 có cùng kỹ năng Docker, PostgreSQL, Python",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 610 ... \"matched_skills\": [\"Docker\", \"PostgreSQL\", \"Python\"]",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "profile-city",
+      "message": "có job nào hợp CV em ở Hà Nội không?",
+      "answer": "Dưới đây là một số công việc ở Hà Nội phù hợp với CV của bạn:\n\n- **Job 512**: DevOps Engineer - Vận Hành ERP Odoo, FastApi  \n  Kỹ năng phù hợp: Docker, FastAPI, PostgreSQL, Python  \n  Thiếu: CI/CD, GitOps, Kubernetes, Linux, Odoo\n\n- **Job 691**: DevOps Engineer - Vận Hành ERP Odoo, FastApi  \n  (Tương tự job 512)\n\n- **Job 610**: Nhà phát triển phụ trợ (Python/Django)  \n  Kỹ năng phù hợp: Docker, PostgreSQL, Python  \n  Thiếu: Django, RESTful API, Redis, Web socket\n\n- **Job 885**: Thực tập bảo mật đám mây  \n  Kỹ năng phù hợp: Docker, Python  \n  Thiếu: Bash, Kubernetes\n\n- **Job 646**: Backend (Python, NodeJS)  \n  Kỹ năng phù hợp: Docker, PostgreSQL  \n  Thiếu: Bash, Linux CLI, MongoDB, Node.js, Python (FastAPI), RESTful API\n\nBạn có muốn tìm hiểu thêm về kỹ năng cần bổ sung cho các công việc này không?",
+      "evidence": [
+        "{\"tool\": \"match_my_cv\", \"jobs\": [{\"job_id\": 512, \"title\": \"DevOps Engineer - Vận Hành ERP Odoo, FastApi\", \"company\": null, \"location\": \"hà nội\", \"fit\": 0.61, \"matched_skills\": [\"Docker\", \"FastAPI\", \"PostgreSQL\", \"Python\"], \"missing_required_skills\": [\"CI/CD\", \"GitOps\", \"Kubernetes\", \"Linux\", \"Odoo\"]}, {\"job_id\": 691, \"title\": \"DevOps Engineer - Vận Hành ERP Odoo, FastApi\", \"company\": null, \"location\": \"hà nội\", \"fit\": 0.61, \"matched_skills\": [\"Docker\", \"FastAPI\", \"PostgreSQL\", \"Python\"], \"missing_required_skills\": [\"CI/CD\", \"GitOps\", \"Kubernetes\", \"Linux\", \"Odoo\"]}, {\"job_id\": 610, \"title\": \"Nhà phát triển phụ trợ (Python/Django)\", \"company\": null, \"location\": \"hà nội\", \"fit\": 0.61, \"matched_skills\": [\"Docker\", \"PostgreSQL\", \"Python\"], \"missing_required_skills\": [\"Django\", \"RESTful API\", \"Redis\", \"Web socket\"]}, {\"job_id\": 885, \"title\": \"Thực tập bảo mật đám mây\", \"company\": null, \"location\": \"hà nội\", \"fit\": 0.59, \"matched_skills\": [\"Docker\", \"Python\"], \"missing_required_skills\": [\"Bash\", \"Kubernetes\"]}, {\"job_id\": 646, \"title\": \"Backend (Python, NodeJS)\", \"company\": null, \"location\": \"hà nội\", \"fit\": 0.56, \"matched_skills\": [\"Docker\", \"PostgreSQL\"], \"missing_required_skills\": [\"Bash\", \"Linux CLI\", \"MongoDB\", \"Node.js\", \"Python (FastAPI)\", \"RESTful API\"]}]}"
+      ],
+      "claims": [
+        {
+          "claim": "Job 512 là DevOps Engineer - Vận Hành ERP Odoo, FastApi ở Hà Nội",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 512, \"title\": \"DevOps Engineer - Vận Hành ERP Odoo, FastApi\" ... \"location\": \"hà nội\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 512 có kỹ năng phù hợp: Docker, FastAPI, PostgreSQL, Python",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 512 ... \"matched_skills\": [\"Docker\", \"FastAPI\", \"PostgreSQL\", \"Python\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 512 thiếu: CI/CD, GitOps, Kubernetes, Linux, Odoo",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 512 ... \"missing_required_skills\": [\"CI/CD\", \"GitOps\", \"Kubernetes\", \"Linux\", \"Odoo\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 691 là DevOps Engineer - Vận Hành ERP Odoo, FastApi ở Hà Nội",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 691, \"title\": \"DevOps Engineer - Vận Hành ERP Odoo, FastApi\" ... \"location\": \"hà nội\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 691 tương tự job 512 (cùng kỹ năng phù hợp và thiếu)",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 691 ... \"matched_skills\": [\"Docker\", \"FastAPI\", \"PostgreSQL\", \"Python\"], \"missing_required_skills\": [\"CI/CD\", \"GitOps\", \"Kubernetes\", \"Linux\", \"Odoo\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 610 là Nhà phát triển phụ trợ (Python/Django) ở Hà Nội",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 610, \"title\": \"Nhà phát triển phụ trợ (Python/Django)\" ... \"location\": \"hà nội\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 610 có kỹ năng phù hợp: Docker, PostgreSQL, Python",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 610 ... \"matched_skills\": [\"Docker\", \"PostgreSQL\", \"Python\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 610 thiếu: Django, RESTful API, Redis, Web socket",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 610 ... \"missing_required_skills\": [\"Django\", \"RESTful API\", \"Redis\", \"Web socket\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 885 là Thực tập bảo mật đám mây ở Hà Nội",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 885, \"title\": \"Thực tập bảo mật đám mây\" ... \"location\": \"hà nội\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 885 có kỹ năng phù hợp: Docker, Python",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 885 ... \"matched_skills\": [\"Docker\", \"Python\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 885 thiếu: Bash, Kubernetes",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 885 ... \"missing_required_skills\": [\"Bash\", \"Kubernetes\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 646 là Backend (Python, NodeJS) ở Hà Nội",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 646, \"title\": \"Backend (Python, NodeJS)\" ... \"location\": \"hà nội\"",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 646 có kỹ năng phù hợp: Docker, PostgreSQL",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 646 ... \"matched_skills\": [\"Docker\", \"PostgreSQL\"]",
+          "quote_found": true,
+          "human_label": null
+        },
+        {
+          "claim": "Job 646 thiếu: Bash, Linux CLI, MongoDB, Node.js, Python (FastAPI), RESTful API",
+          "label": "supported",
+          "evidence_quote": "\"job_id\": 646 ... \"missing_required_skills\": [\"Bash\", \"Linux CLI\", \"MongoDB\", \"Node.js\", \"Python (FastAPI)\", \"RESTful API\"]",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    },
+    {
+      "id": "profile-new",
+      "message": "tuần này có job mới nào hợp em không?",
+      "answer": "Tuần này chưa có job mới nào phù hợp với hồ sơ của bạn. Bạn có muốn mở rộng phạm vi tìm kiếm hoặc cập nhật kỹ năng không?",
+      "evidence": [
+        "{\"tool\": \"match_my_cv\", \"notice\": \"No job matches these filters.\"}"
+      ],
+      "claims": [
+        {
+          "claim": "Không có job mới nào phù hợp với hồ sơ của người dùng",
+          "label": "supported",
+          "evidence_quote": "\"notice\": \"No job matches these filters.\"",
+          "quote_found": true,
+          "human_label": null
+        }
+      ]
+    }
+  ]
+}

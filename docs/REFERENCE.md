@@ -332,6 +332,44 @@ list, which now accepts it. One earlier run sent "job DevOps có cần Kubernete
 no tool; the prompt now says such questions go to `query_job_data`, then 12/12 over three
 runs of the four update/no-update cases.
 
+### Faithfulness of chat answers (LLM-as-a-judge)
+
+The chat eval stops at the first model step; nothing above graded the reply Qwen writes.
+`python -m evaluation.evaluate_faithfulness` runs whole turns and checks each reply against
+the evidence the chat model saw in that turn (the same JSON `evidence_json` /
+`profile_evidence_json` build). A judge splits the reply into atomic claims and labels each
+`supported` (with the evidence quoted), `contradicted` or `not_found`
+(`evaluation/faithfulness_judge.md`). It checks the answer against the evidence only;
+whether search found the right jobs is measured by the retrieval evaluations.
+
+- Judge: DeepSeek with no Bedrock fallback, so Qwen never grades its own family.
+- A supported claim's quote is checked against the evidence in code
+  (`supported_without_quote`), to catch a lenient judge.
+- `--collect` (real chat: Qwen, the agent, embeddings) and `--judge` (one DeepSeek call per
+  answer) are separate paid steps saved to `faithfulness_runs.json` /
+  `faithfulness_results.json`; `--report` and `--agreement` are free. Profile cases use a
+  temporary user made with `update_profile` and deleted afterwards.
+
+| Metric (20 cases: SQL, search, both, follow-ups, salary/benefit traps, off-domain, profile) | Value |
+|---|---|
+| Answers judged (one answered without a tool: the off-domain "đầu bếp" question) | 19 |
+| Claims | 155 |
+| Claim support rate | 98.7% (153 supported, 1 contradicted, 1 not found) |
+| Faithful answers (every claim supported) | 89.5% (17/19) |
+| Supported claims whose quote is not in the evidence | 1 (a claim that salary data is missing) |
+
+The two flagged claims, checked by hand:
+- `trap-salary`: "Có 5 công việc AI đang tuyển" counts the top search results as a total.
+  Real, the known issue: the evidence key `jobs` reads like "all jobs".
+- `search-android`: "Job 492 sử dụng Flutter, Firebase, RESTful API" was labelled
+  contradicted, but the evidence lists Flutter, Firebase and API for job 492. A judge
+  false positive.
+
+So by hand 1 of 155 claims is unfaithful, and the judge over-flags about as often as it
+finds. Two judge runs gave the same two flags. Before quoting the judge's rate as the
+answer quality, label a sample yourself: set `human_label` on claims in
+`faithfulness_results.json` and run `--agreement` (agreement and Cohen's kappa).
+
 ### "No matching job" gates
 
 The platform lists IT jobs only, so without a gate a chef query or a nurse CV still gets
