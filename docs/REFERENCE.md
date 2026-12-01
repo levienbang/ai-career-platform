@@ -611,7 +611,7 @@ last error is reported. Outages (API or database down) still go through the plai
 (`AGENT_TOOL_MAX_RETRIES`) and are never sent back as feedback. Each run reports
 `sql_repairs`; the chat shows "sửa SQL N lần" on the lookup step. A repair only makes the
 query valid, not right: asked for the average salary (there is no salary column), the
-writer fixed `SELECT *` into a query that returns no rows, so the answer is "no data".
+first query was rejected and the rewrite returned no rows, so the answer is "no data".
 
 ```
 route ─┬─ sql ⟲ (rejected → feedback → rewrite, ≤ SQL_MAX_REPAIRS) ─→ answer
