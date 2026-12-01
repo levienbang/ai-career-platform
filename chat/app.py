@@ -37,25 +37,83 @@ MENU_WORDS = {"admin", "menu", "quản trị", "quan tri"}
 SHOW_PROFILE_WORDS = {"hồ sơ", "ho so", "hồ sơ của tôi", "hồ sơ của mình"}
 DELETE_PROFILE_WORDS = {"xoá hồ sơ", "xóa hồ sơ", "xoa ho so"}
 FIT_QUESTION = "Tìm job phù hợp với hồ sơ của mình"
-# Shown while the API works, Claude-style: a new word every few seconds, plus a timer.
+# Shown while the API works, Claude-style: a pulsing glyph, a new word every couple of
+# seconds (shuffled each turn) and a timer.
 WAIT_WORDS = [
-    "Đang caramel hoá",
-    "Đang nghiền ngẫm",
-    "Đang lục tung kho job",
-    "Đang pha cà phê",
-    "Đang nêm nếm SQL",
-    "Đang ủ ý tưởng",
-    "Đang thả lưới tìm job",
-    "Đang cân đo skill",
-    "Đang hỏi thăm nhà tuyển dụng",
-    "Đang xào nấu dữ liệu",
-    "Đang nhào bột",
-    "Đang suy tư",
-    "Đang soi CV",
-    "Đang gõ cửa từng công ty",
-    "Đang đếm cừu… à không, đếm job",
+    "Caramelizing",
+    "Percolating",
+    "Pondering",
+    "Marinating",
+    "Simmering",
+    "Brewing",
+    "Mulling",
+    "Noodling",
+    "Ruminating",
+    "Cogitating",
+    "Musing",
+    "Contemplating",
+    "Fermenting",
+    "Whisking",
+    "Kneading",
+    "Sautéing",
+    "Steeping",
+    "Distilling",
+    "Crunching numbers",
+    "Querying",
+    "Joining tables",
+    "Grepping job boards",
+    "Scouting jobs",
+    "Reading résumés",
+    "Weighing skills",
+    "Matching profiles",
+    "Ranking candidates",
+    "Consulting recruiters",
+    "Shuffling job cards",
+    "Sifting listings",
+    "Polishing answers",
+    "Connecting dots",
+    "Untangling",
+    "Wrangling data",
+    "Herding tokens",
+    "Spelunking",
+    "Excavating",
+    "Foraging",
+    "Hatching",
+    "Incubating",
+    "Germinating",
+    "Sprouting",
+    "Tinkering",
+    "Finagling",
+    "Schlepping",
+    "Moseying",
+    "Meandering",
+    "Vibing",
+    "Clauding",
+    "Puzzling",
+    "Deliberating",
+    "Synthesizing",
+    "Orchestrating",
+    "Calibrating",
+    "Triangulating",
+    "Reticulating splines",
+    "Combobulating",
+    "Discombobulating",
+    "Recombobulating",
+    "Flibbertigibbeting",
+    "Bamboozling",
+    "Lollygagging",
+    "Shimmying",
+    "Zigzagging",
+    "Doodling",
+    "Daydreaming",
+    "Hustling",
+    "Cooking",
+    "Baking",
+    "Garnishing",
 ]
-WAIT_WORD_SECONDS = 3
+WAIT_WORD_SECONDS = 2
+WAIT_GLYPHS = "·✢✳✶✻✽✻✶✳✢"
+WAIT_TICK_SECONDS = 0.4
 
 
 @cl.data_layer
@@ -161,18 +219,21 @@ async def on_message(message: cl.Message) -> None:
 
 @asynccontextmanager
 async def _waiting():
-    """A playful status line while the API works ("✻ Đang caramel hoá… 4s"), then removed."""
+    """A playful status line while the API works ("✻ Caramelizing… 4s"), then removed."""
     words = random.sample(WAIT_WORDS, len(WAIT_WORDS))
     started = time.monotonic()
-    message = cl.Message(content=f"✻ _{words[0]}…_")
+    message = cl.Message(content=f"{WAIT_GLYPHS[0]} _{words[0]}…_")
     await message.send()
 
     async def tick() -> None:
+        frame = 0
         while True:
-            await asyncio.sleep(1)
-            seconds = int(time.monotonic() - started)
-            word = words[(seconds // WAIT_WORD_SECONDS) % len(words)]
-            message.content = f"✻ _{word}… {seconds}s_"
+            await asyncio.sleep(WAIT_TICK_SECONDS)
+            frame += 1
+            elapsed = time.monotonic() - started
+            word = words[int(elapsed // WAIT_WORD_SECONDS) % len(words)]
+            glyph = WAIT_GLYPHS[frame % len(WAIT_GLYPHS)]
+            message.content = f"{glyph} _{word}… {int(elapsed)}s_"
             await message.update()
 
     task = asyncio.create_task(tick())

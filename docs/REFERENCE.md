@@ -245,8 +245,9 @@ call that asked for it, the budget, earlier messages kept or dropped and tokens 
 far, so the reply quotes measured numbers. Chat evaluation: 32 cases (one must call
 `context_usage`, a follow-up after it must not), 32/32 with Qwen3 235B.
 
-While the API works, the chat shows a Claude-style status line that changes every few
-seconds with a timer ("✻ Đang caramel hoá… 4s"), removed when the reply arrives.
+While the API works, the chat shows a Claude-style status line: a pulsing glyph, a new
+word every 2 seconds from about 70 shuffled ones, and a timer ("✻ Caramelizing… 4s"),
+removed when the reply arrives.
 
 `CHAT_PROVIDER` picks the chat model separately from the agent: `bedrock` uses Qwen
 with DeepSeek as the backup, `deepseek` (default) the reverse when
