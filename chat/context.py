@@ -20,6 +20,13 @@ def _short(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
+def profile_calls(message: dict) -> list[dict]:
+    if message.get("kind") != "chat" or message.get("error"):
+        return []
+    runs = (message.get("data") or {}).get("profile_runs") or []
+    return [{"name": run["tool"], "args": run.get("args") or {}} for run in runs][:MAX_LOOKUPS]
+
+
 def lookups(message: dict) -> list[str]:
     if message.get("kind") != "chat" or message.get("error"):
         return []
@@ -35,7 +42,7 @@ def summarize(message: dict) -> str | None:
     data = message.get("data") or {}
     if kind == "text":
         return message.get("content", "").replace("📎", "CV:").strip() or None
-    if kind == "chat":
+    if kind in ("chat", "profile"):
         return data.get("answer")
     if kind == "agent":
         jobs = [job["title"] for job in (data.get("search_result") or {}).get("jobs", [])]
@@ -45,13 +52,6 @@ def summarize(message: dict) -> str | None:
         if sql and sql.get("rows"):
             return f"kết quả thống kê: {sql['rows'][:3]}"
         return data.get("answer")
-    if kind == "cv_match":
-        skills = [item["skill"] for item in data.get("recognized_skills", [])][:8]
-        jobs = [job["title"] for job in data.get("jobs", [])][:4]
-        return f"CV có skill {', '.join(skills)}; job hợp: {', '.join(jobs)}"
-    if kind == "cv_gap":
-        missing = [item["skill"] for item in data.get("missing_required_skills", [])][:6]
-        return "CV còn thiếu: " + ", ".join(missing)
     return None
 
 
@@ -65,5 +65,7 @@ def chat_history(messages: list[dict]) -> list[dict]:
         turn: dict = {"role": message["role"], "content": _short(summary, MAX_TURN_CHARS)}
         if questions := lookups(message):
             turn["lookups"] = questions
+        if calls := profile_calls(message):
+            turn["calls"] = calls
         history.append(turn)
     return history

@@ -33,7 +33,6 @@ def test_vietjobs_batch_optional_company_and_open_taxonomy(db_session, taxonomy,
 
 
 def test_search_document_and_job_response_keep_null_company(db_session, client, fake_reranker):
-    from app.jobs import get_job
     from app.retrieval.dense import DenseSearchService
     from app.retrieval.documents import build_search_document
     from app.retrieval.keyword import KeywordSearchService
@@ -57,5 +56,3 @@ def test_search_document_and_job_response_keep_null_company(db_session, client, 
         .company
         is None
     )
-    assert get_job(db_session, job.id).company is None
-    assert client.get(f"/jobs/{job.id}").json()["company"] is None

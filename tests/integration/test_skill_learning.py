@@ -81,8 +81,7 @@ def test_import_learns_alias_reuses_it_and_cv_match(db_session, fake_extractor, 
     db_session.commit()
     assert pipeline.import_records([record("Scikit learn lib", 2)]).inserted == 1
     assert learner.llm_calls == len(model.calls) == 1
-    # Exercise the CV service used by /cv/match with deterministic search and extraction.
-    from app.cv.match import CVMatchService
+    # A saved profile recognises the learned alias and matches the job on it.
     from app.retrieval.types import SearchHit
     from app.schemas.cv import CVExtraction, CVSkillClaim
 
@@ -98,40 +97,19 @@ def test_import_learns_alias_reuses_it_and_cv_match(db_session, fake_extractor, 
         required_skills=["Scikit-learn"],
         preferred_skills=[],
     )
-    match = (
-        CVMatchService(
-            db_session,
-            SimpleNamespace(load=lambda _c, **_kw: "Used Scikit-learn"),
-            SimpleNamespace(extract=lambda _t: profile),
-            SimpleNamespace(search=lambda _q, **_kw: [hit]),
-            Settings(_env_file=None),
-        )
-        .invoke(b"%PDF-test", limit=1, max_pages=5)
-        .jobs[0]
+    from app.profiles.service import ProfileService
+
+    service = ProfileService(db_session, Settings(_env_file=None, cv_match_min_skills=1))
+    service.save_from_cv(
+        "u1",
+        b"%PDF-test",
+        loader=SimpleNamespace(load=lambda _c, **_kw: "Used Scikit-learn"),
+        extractor=SimpleNamespace(extract=lambda _t: profile),
+        max_pages=5,
     )
+    match = service.match("u1", SimpleNamespace(search=lambda _q, **_kw: [hit]), limit=1).matches[0]
     assert match.matched_skills == ["Scikit-learn"] and match.fit_score == 1.0
     assert match.missing_required_skills == []
-    from io import BytesIO
-
-    from app.api.cv import get_cv_match_service
-    from app.main import app
-
-    service = CVMatchService(
-        db_session,
-        SimpleNamespace(load=lambda _c, **_kw: "Used Scikit-learn"),
-        SimpleNamespace(extract=lambda _t: profile),
-        SimpleNamespace(search=lambda _q, **_kw: [hit]),
-        Settings(_env_file=None),
-    )
-    app.dependency_overrides[get_cv_match_service] = lambda: service
-    response = client.post(
-        "/cv/match",
-        files={"file": ("cv.pdf", BytesIO(b"%PDF-test"), "application/pdf")},
-        data={"limit": "1"},
-    )
-    assert response.status_code == 200
-    assert response.json()["jobs"][0]["matched_skills"] == ["Scikit-learn"]
-    assert response.json()["jobs"][0]["fit_score"] == 1.0
 
 
 @pytest.mark.parametrize("outcome", ["new", "low", "invalid", "blocked"])

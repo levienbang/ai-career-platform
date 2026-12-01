@@ -127,8 +127,8 @@ def test_data_question_calls_the_agent_and_answers_from_its_result() -> None:
     tool_message = model.inputs[1][-1]
     assert isinstance(tool_message, ToolMessage)
     evidence = json.loads(tool_message.content)
-    assert [job["job_id"] for job in evidence["jobs"]] == [12, 30]
-    assert "evidence" not in evidence["jobs"][0]  # long documents stay out of the prompt
+    assert [job["job_id"] for job in evidence["top_matches"]] == [12, 30]
+    assert "evidence" not in evidence["top_matches"][0]  # long documents stay out of the prompt
 
 
 def test_job_ids_missing_from_the_results_are_flagged() -> None:
@@ -292,3 +292,165 @@ def test_earlier_lookups_are_replayed_as_tool_calls_without_results() -> None:
     assert "20" not in messages[2].content  # old data stays out
     assert messages[3].content == "Có 20 job."
     assert dropped == 0
+
+
+class FakeProfile:
+    def __init__(self, brief="The user has a saved profile: skills: Python."):
+        self._brief = brief
+        self.calls: list = []
+
+    def brief(self):
+        return self._brief
+
+    def match(self, *, location, since_days, limit):
+        from app.schemas.cv import CVMatchedJob
+        from app.schemas.profile import ProfileToolRun
+
+        self.calls.append(("match", location, since_days, limit))
+        job = CVMatchedJob(
+            job_id=12,
+            title="AI Engineer",
+            matched_skills=["Python"],
+            missing_required_skills=["PyTorch"],
+            missing_preferred_skills=[],
+            required_coverage=0.5,
+            preferred_coverage=None,
+            fit_score=0.5,
+            company="FPT",
+            location="hồ chí minh",
+            final_score=0.71,
+            semantic_score=0.8,
+        )
+        return ProfileToolRun(
+            tool="match_my_cv",
+            args={"location": location, "since_days": since_days, "limit": limit},
+            matches=[job],
+        )
+
+    def gaps(self, job_ids):
+        from app.schemas.profile import ProfileToolRun
+
+        self.calls.append(("gaps", job_ids))
+        return ProfileToolRun(tool="skill_gap_for", args={"job_ids": job_ids})
+
+    def update(self, **changes):
+        from app.schemas.profile import ProfileToolRun
+
+        self.calls.append(("update", changes))
+        return ProfileToolRun(
+            tool="update_profile",
+            args={k: v for k, v in changes.items() if v not in (None, [])},
+            changes=["added skill Kubernetes"],
+            rejected_skills=["Excel"],
+            notice="Not added (no job on the platform asks for it): Excel.",
+        )
+
+
+def profile_call(args: dict, name: str = "match_my_cv") -> AIMessage:
+    return AIMessage(content="", tool_calls=[{"name": name, "args": args, "id": "p1"}])
+
+
+def test_profile_brief_joins_the_system_prompt_and_match_runs() -> None:
+    profile = FakeProfile()
+    model = ScriptedModel(
+        profile_call({"location": "HCM", "since_days": 1}),
+        AIMessage("Job 12 (AI Engineer) hợp nhất."),
+    )
+
+    result = chatbot(model, FakeAgent()).invoke("hôm nay có job mới nào hợp em ở HCM?", [], profile)
+
+    assert "saved profile: skills: Python" in model.inputs[0][0].content
+    assert profile.calls == [("match", "HCM", 1, 5)]
+    assert [job.job_id for job in result.profile_runs[0].matches] == [12]
+    assert result.warnings == []  # job 12 came from the profile tool
+    evidence = json.loads(model.inputs[1][-1].content)
+    assert evidence["top_matches"][0]["missing_required_skills"] == ["PyTorch"]
+
+
+def test_profile_tools_without_a_user_tell_the_model() -> None:
+    model = ScriptedModel(profile_call({}), AIMessage("Bạn cần đăng nhập."))
+
+    result = chatbot(model).invoke("job nào hợp em?")
+
+    assert "No signed-in user" in model.inputs[0][0].content
+    assert "No signed-in user" in model.inputs[1][-1].content
+    assert result.profile_runs == []
+
+
+def test_earlier_profile_calls_are_replayed_without_results() -> None:
+    history = [
+        ChatTurn(role="user", content="job nào hợp em?"),
+        ChatTurn(
+            role="assistant",
+            content="Job 12 hợp nhất.",
+            calls=[{"name": "match_my_cv", "args": {"location": "HCM"}}],
+        ),
+    ]
+
+    messages, _ = history_messages(history)
+
+    assert messages[1].tool_calls[0]["name"] == "match_my_cv"
+    assert messages[1].tool_calls[0]["args"] == {"location": "HCM"}
+    assert messages[2].content.startswith("Result from an earlier turn, removed")
+
+
+def test_update_profile_saves_what_the_user_said_and_reports_it() -> None:
+    profile = FakeProfile()
+    model = ScriptedModel(
+        profile_call({"add_skills": ["Kubernetes", "Excel"]}, name="update_profile"),
+        AIMessage("Đã thêm Kubernetes; Excel không có trong job nào."),
+    )
+
+    result = chatbot(model, FakeAgent()).invoke("em mới học Kubernetes với Excel", [], profile)
+
+    assert profile.calls == [
+        (
+            "update",
+            {
+                "add_skills": ["Kubernetes", "Excel"],
+                "remove_skills": [],
+                "desired_roles": None,
+                "locations": None,
+                "years_experience": None,
+            },
+        )
+    ]
+    evidence = json.loads(model.inputs[1][-1].content)
+    assert evidence["changes"] == ["added skill Kubernetes"]
+    assert "Excel" in evidence["notice"]
+    assert result.profile_runs[0].tool == "update_profile"
+
+
+def test_earlier_profile_updates_are_replayed_as_calls() -> None:
+    turn = ChatTurn(
+        role="assistant",
+        content="Đã thêm Kubernetes.",
+        calls=[{"name": "update_profile", "args": {"add_skills": ["Kubernetes"]}}],
+    )
+
+    messages, _ = history_messages([ChatTurn(role="user", content="em biết K8s"), turn])
+
+    assert messages[1].tool_calls[0]["name"] == "update_profile"
+
+
+def test_context_usage_reports_the_measured_window_only_when_called() -> None:
+    first = AIMessage(
+        content="",
+        tool_calls=[{"name": "context_usage", "args": {}, "id": "c1"}],
+        usage_metadata={"input_tokens": 1234, "output_tokens": 10, "total_tokens": 1244},
+    )
+    model = ScriptedModel(first, AIMessage("Ngữ cảnh đang dùng 1234 / 50000 token."))
+    agent = FakeAgent()
+    history = [
+        ChatTurn(role="user", content="chào"),
+        ChatTurn(role="assistant", content="Chào bạn!"),
+    ]
+
+    result = chatbot(model, agent, context_tokens=50_000).invoke(
+        "ngữ cảnh dùng bao nhiêu rồi?", history
+    )
+
+    evidence = json.loads(model.inputs[1][-1].content)
+    assert evidence["context_tokens"] == 1234 and evidence["context_limit"] == 50_000
+    assert evidence["earlier_messages_kept"] == 2 and evidence["earlier_messages_dropped"] == 0
+    assert agent.questions == [] and result.warnings == []  # numbers came from a tool

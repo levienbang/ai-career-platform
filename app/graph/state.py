@@ -16,3 +16,6 @@ class AgentState(TypedDict, total=False):
     answer: str
     errors: list[str]
     retry_count: int
+    # SQL self-repair: rewrites done so far and the last failure shown to the writer.
+    sql_repairs: int
+    sql_feedback: str

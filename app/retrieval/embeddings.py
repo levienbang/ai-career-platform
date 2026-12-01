@@ -4,6 +4,7 @@ from typing import Protocol
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
 from app.config import Settings
+from app.tracing import traced_generation
 
 
 class EmbeddingConfigurationError(RuntimeError):
@@ -48,6 +49,7 @@ class GoogleJobEmbeddingProvider:
                 "EMBEDDING_MODEL must be configured for dense retrieval"
             )
 
+        self._settings = settings
         self._dimensions = settings.embedding_dimensions
         self._model = GoogleGenerativeAIEmbeddings(
             model=settings.embedding_model,
@@ -64,11 +66,18 @@ class GoogleJobEmbeddingProvider:
         if len(texts) != len(titles):
             raise ValueError("Each search document must have one title")
         try:
-            vectors = self._model.embed_documents(
-                texts,
-                task_type="RETRIEVAL_DOCUMENT",
-                titles=titles,
-            )
+            with traced_generation(
+                self._settings,
+                "embed_documents",
+                self._settings.embedding_model,
+                documents=len(texts),
+                characters=sum(map(len, texts)),
+            ):
+                vectors = self._model.embed_documents(
+                    texts,
+                    task_type="RETRIEVAL_DOCUMENT",
+                    titles=titles,
+                )
             return [_l2_normalize(vector) for vector in vectors]
         except EmbeddingServiceError:
             raise
@@ -77,7 +86,11 @@ class GoogleJobEmbeddingProvider:
 
     def embed_query(self, text: str) -> list[float]:
         try:
-            return _l2_normalize(self._model.embed_query(text, task_type="RETRIEVAL_QUERY"))
+            with traced_generation(
+                self._settings, "embed_query", self._settings.embedding_model, characters=len(text)
+            ):
+                vector = self._model.embed_query(text, task_type="RETRIEVAL_QUERY")
+            return _l2_normalize(vector)
         except EmbeddingServiceError:
             raise
         except Exception as error:

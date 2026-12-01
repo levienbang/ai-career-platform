@@ -61,7 +61,9 @@
         "moi ra truong",
         "0 nam",
         "khong yeu cau kinh nghiem",
-        "it kinh nghiem"
+        "it kinh nghiem",
+        "moi bat dau",
+        "moi tot nghiep"
       ]
     ]
   },
@@ -313,6 +315,10 @@
         "remote",
         "tu xa"
       ]
+    ],
+    "accept_tools": [
+      "query_job_data",
+      "update_profile"
     ]
   },
   {
@@ -340,6 +346,218 @@
         "skill",
         "ky nang",
         "yeu cau"
+      ]
+    ]
+  },
+  {
+    "id": "profile-fit",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "job nào hợp với em?",
+    "expect_tool": false,
+    "expect_tool_name": "match_my_cv"
+  },
+  {
+    "id": "profile-new-today",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "hôm nay có job mới nào hợp em không?",
+    "expect_tool": false,
+    "expect_tool_name": "match_my_cv",
+    "expect_args": {
+      "since_days": 1
+    }
+  },
+  {
+    "id": "profile-city",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "có job nào hợp CV của mình ở Hà Nội không?",
+    "expect_tool": false,
+    "expect_tool_name": "match_my_cv",
+    "expect_args": {
+      "location": [
+        "ha noi",
+        "hn",
+        "hanoi"
+      ]
+    }
+  },
+  {
+    "id": "profile-gap",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "em còn thiếu skill gì cho job 12?",
+    "expect_tool": false,
+    "expect_tool_name": "skill_gap_for",
+    "expect_args": {
+      "job_ids": [
+        12
+      ]
+    }
+  },
+  {
+    "id": "profile-still-data",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "có bao nhiêu job Python ở Hà Nội?",
+    "expect_tool": true,
+    "must_contain": [
+      [
+        "python"
+      ],
+      [
+        "ha noi"
+      ]
+    ]
+  },
+  {
+    "id": "no-profile-fit",
+    "message": "job nào hợp với em?",
+    "expect_tool": false,
+    "accept_tools": [
+      null,
+      "match_my_cv"
+    ]
+  },
+  {
+    "id": "update-skill",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "em mới học xong Kubernetes",
+    "expect_tool": false,
+    "expect_tool_name": "update_profile",
+    "expect_args": {
+      "add_skills": [
+        "kubernetes",
+        "k8s"
+      ]
+    }
+  },
+  {
+    "id": "update-role-city",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "giờ em muốn chuyển sang làm DevOps ở Hà Nội",
+    "expect_tool": false,
+    "expect_tool_name": "update_profile",
+    "expect_args": {
+      "desired_roles": [
+        "devops"
+      ],
+      "locations": [
+        "ha noi",
+        "hn",
+        "hanoi"
+      ]
+    }
+  },
+  {
+    "id": "update-years",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "em đã có 3 năm kinh nghiệm rồi nha",
+    "expect_tool": false,
+    "expect_tool_name": "update_profile",
+    "expect_args": {
+      "years_experience": 3
+    }
+  },
+  {
+    "id": "update-remove",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "bỏ Docker khỏi hồ sơ giúp em, em không dùng nữa",
+    "expect_tool": false,
+    "expect_tool_name": "update_profile",
+    "expect_args": {
+      "remove_skills": [
+        "docker"
+      ]
+    }
+  },
+  {
+    "id": "update-then-match",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "em mới học React, giờ có job nào hợp em không?",
+    "expect_tool": false,
+    "expect_tool_name": "update_profile",
+    "expect_args": {
+      "add_skills": [
+        "react"
+      ]
+    }
+  },
+  {
+    "id": "update-no-profile",
+    "message": "em biết Python, Docker và SQL",
+    "expect_tool": false,
+    "expect_tool_name": "update_profile",
+    "expect_args": {
+      "add_skills": [
+        "python"
+      ]
+    }
+  },
+  {
+    "id": "no-update-question",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "job DevOps có cần Kubernetes không?",
+    "expect_tool": true,
+    "must_contain": [
+      [
+        "devops"
+      ],
+      [
+        "kubernetes",
+        "k8s"
+      ]
+    ]
+  },
+  {
+    "id": "no-update-advice",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "em có nên học Golang không?",
+    "expect_tool": false,
+    "accept_tools": [
+      null,
+      "query_job_data",
+      "match_my_cv"
+    ]
+  },
+  {
+    "id": "context-usage",
+    "history": [
+      {
+        "role": "user",
+        "content": "có bao nhiêu job AI ở Hà Nội?"
+      },
+      {
+        "role": "assistant",
+        "content": "Có 20 job AI ở Hà Nội.",
+        "lookups": [
+          "có bao nhiêu job AI ở Hà Nội?"
+        ]
+      }
+    ],
+    "message": "ngữ cảnh cuộc trò chuyện đang dùng bao nhiêu token rồi?",
+    "expect_tool": false,
+    "expect_tool_name": "context_usage"
+  },
+  {
+    "id": "no-context-tool",
+    "history": [
+      {
+        "role": "user",
+        "content": "có bao nhiêu job AI ở Hà Nội?"
+      },
+      {
+        "role": "assistant",
+        "content": "Có 20 job AI ở Hà Nội.",
+        "lookups": [
+          "có bao nhiêu job AI ở Hà Nội?"
+        ]
+      }
+    ],
+    "message": "còn ở Đà Nẵng thì sao?",
+    "expect_tool": true,
+    "must_contain": [
+      [
+        "ai"
+      ],
+      [
+        "da nang"
       ]
     ]
   }

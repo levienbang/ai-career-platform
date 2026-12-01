@@ -29,8 +29,9 @@ questions in natural language with safe SQL, and scores a CV against every job.
 |---|---|---|
 | **Ask an analytics question** | Router picks SQL, LLM writes a query, a validator checks it, a read-only user runs it | *"Có bao nhiêu job thực tập?"* → `42` |
 | **Search in plain words** | Keyword (BM25) + vector search, fused with RRF, optional LLM reranking | *"lập trình ứng dụng cho điện thoại chạy hệ điều hành của Google"* → Android jobs |
-| **Drop a CV (PDF)** | Reads the PDF, extracts skills with evidence, ranks jobs by meaning **and** skill fit | Top jobs with matched / missing skills |
-| **Check a skill gap** | Compares your skills with the jobs you picked | Required skills you lack, ranked by demand |
+| **Drop a CV (PDF) once** | Extracts skills with evidence and saves them as your profile; later chats use it without a new upload | *"Hôm nay có job mới nào hợp em ở HCM?"* → jobs ranked by meaning **and** skill fit |
+| **Check a skill gap** | Compares your saved profile with the jobs you name | *"Em còn thiếu skill gì cho job 12?"* → missing required / preferred skills |
+| **Tell it about yourself** | The chat model decides to update your profile (skills, role, city, years) and says what changed | *"Em mới học Kubernetes, giờ muốn làm DevOps"* → profile updated, then matched |
 
 All of it is available through a FastAPI backend (`/docs`) and a **ChatGPT-style chat (Chainlit)** with admin buttons for stats, skill review, indexing and imports.
 
@@ -104,15 +105,19 @@ flowchart LR
     H --> ANS
 ```
 
-### Matching a CV
+### Matching a CV (saved profile)
 
 ```mermaid
 flowchart LR
-    PDF[CV PDF] --> T[Docling: PDF → text]
-    T --> X[DeepSeek: summary, projects, skills<br/>each skill needs a verbatim quote]
-    X --> SK[Map skills to the job taxonomy]
-    SK --> VS[Vector search: 50 candidates]
-    VS --> S["Score = 0.6 × meaning + 0.4 × skill fit<br/>skill fit = 0.8 × required + 0.2 × preferred"]
+    PDF[CV PDF in the chat] --> T[pdfium: text layer<br/>Gemini OCR if scanned]
+    T --> X[DeepSeek: skills with a verbatim quote,<br/>years, desired roles, cities if stated]
+    X --> SK[Map skills to the job taxonomy<br/>fewer than 3 → not saved]
+    SK --> DB[(user_profiles)]
+    Q["Chat: job nào hợp em ở HCM?"] --> M[match_my_cv tool]
+    U["Chat: em mới học Kubernetes"] --> UP[update_profile tool<br/>LLM decides · source = chat]
+    UP --> DB
+    DB --> M
+    M --> S["Score = 0.6 × meaning + 0.4 × skill fit<br/>filters: city, jobs added in N days"]
     S --> OUT[Ranked jobs · matched / missing skills]
 ```
 
@@ -172,7 +177,7 @@ query. `evaluation/evaluate_judge.py` repeats this with an LLM judge at scale.
   sheet.
 - **Chat eval that found a real hallucination.** Short follow-ups ("thế còn Golang?") made the
   chat model invent counts in 3 of 16 cases; replaying earlier lookups as tool calls fixed it (16/16).
-- **486 offline tests** in CI (fake LLM/embeddings, SQLite, in-memory Qdrant) — no keys, no cost.
+- **498 offline tests** in CI (fake LLM/embeddings, SQLite, in-memory Qdrant) — no keys, no cost.
 
 ---
 
@@ -190,14 +195,16 @@ cd chat && cp .env.example .env && uv run chainlit run app.py --port 8502   # �
 Optional local models (host machine, not the Docker image):
 
 ```bash
-uv sync --extra rerank --extra ocr                 # torch + sentence-transformers; ocrmac (macOS)
+uv sync --extra rerank                            # torch + sentence-transformers
 # bge-reranker-v2-m3 (~2.3 GB) downloads to the Hugging Face cache on first use
 # .env: RERANKER_PROVIDER=cross_encoder  KEYWORD_TOKENIZER=pyvi  CV_OCR_ENABLED=true
 uv run python -m evaluation.evaluate_real_data      # dry-run; --run compares all retrieval methods
 uv run python -m evaluation.evaluate_judge          # dry-run; --run = 54 DeepSeek calls, then cached
 ```
 
-Scanned CVs: when Docling finds no text layer, the CV is OCR'd with Apple Vision (`vi-VT`, `en-US`).
+PDF text comes from the PDF's own text layer (pypdfium2, no model). Scanned CVs: when it has
+no text layer (under 50 characters), a Gemini vision model (`CV_OCR_MODEL`, same key as
+the embeddings) transcribes the PDF, then extraction and the evidence check run as usual.
 
 API docs: <http://localhost:8000/docs>. Real jobs come from the
 [pipeline repo](https://github.com/levienbang/Job-Data-Engineering-Pipeline) via `POST /jobs/import`.
@@ -210,7 +217,7 @@ API docs: <http://localhost:8000/docs>. Real jobs come from the
 |---|---|
 | API | FastAPI, Pydantic, SQLAlchemy, Alembic |
 | Data | PostgreSQL 17, Qdrant |
-| AI | DeepSeek (`deepseek-v4-flash`) via LangChain, Google `gemini-embedding-001`, LangGraph, Docling, sqlglot; optional local `BAAI/bge-reranker-v2-m3` (sentence-transformers), pyvi, Apple Vision OCR (ocrmac) |
+| AI | DeepSeek (`deepseek-v4-flash`) via LangChain, Google `gemini-embedding-001`, LangGraph, pypdfium2, sqlglot; optional local `BAAI/bge-reranker-v2-m3` (sentence-transformers), pyvi, Gemini OCR for scanned CVs |
 | UI | Chainlit (chat history in SQLite) |
 | Ops | Docker Compose, uv, Ruff, Pytest, GitHub Actions |
 
@@ -234,8 +241,8 @@ chat/          Chainlit chat UI with admin buttons
 - Import is synchronous; at high volume it should move to a queue with background workers.
 - BM25 scores every job per query (tokens are cached per document); a full-text index would be needed at scale.
 - Job descriptions lose line breaks at ingestion, so chunks follow sentences, not sections.
-- The cross-encoder and Mac OCR are optional extras (`uv sync --extra rerank --extra ocr`); the Docker
-  image ships neither, so there a scanned CV still fails with "no extractable text".
+- The local cross-encoder is an optional extra (`uv sync --extra rerank`) that the Docker image
+  does not ship. Scanned CVs are sent to Google for OCR (Gemini flash-lite, about 7 s with extraction).
 - Job expiry is not modelled yet; closed postings stay searchable.
 - Rate limits are in memory (one API process); behind the chat they act as one global limit.
 

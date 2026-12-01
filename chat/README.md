@@ -19,8 +19,10 @@ to show the admin buttons; every admin result shows them again. Buttons run at o
 
 | You do | The chat calls | Replaces |
 |---|---|---|
-| Type a question | `POST /agent/query` (last turns folded in, `context.py`) | – |
-| Attach a CV (PDF) | `POST /cv/match`, then a button for `POST /cv/upload` | – |
+| Type a question | `POST /agent/chat` with the signed-in user and the last turns (`context.py`) | – |
+| Attach a CV (PDF) | `POST /profile/cv`: saved as the user's profile, then the chat finds fitting jobs (`match_my_cv`) | uploading the CV in every chat |
+| Say something about yourself ("em mới học K8s") | the chat model calls `update_profile`; the step shows what changed | uploading a new CV |
+| Type `hồ sơ` / `xoá hồ sơ` | `GET` / `DELETE /profile/{user}` | – |
 | Attach a job file (.json / .csv) | `POST /jobs/import` | uploading with curl |
 | **Thống kê** | `GET /admin/stats` | counting rows by hand |
 | **Duyệt skill** | `GET /admin/skill-decisions` as one table (10 per page); each row has a target box, **Gộp** and **Giữ riêng** (`public/elements/SkillReview.jsx`) | `review_skill_decisions.py list/approve/keep-new` |
@@ -31,7 +33,7 @@ to show the admin buttons; every admin result shows them again. Buttons run at o
 The scripts still exist for deployment and for use without the UI.
 
 Chats are saved in `.chats.db` (SQLite, gitignored; `CHAT_HISTORY_DB` moves it) and
-listed in the sidebar. Only messages are saved: the CV itself stays in the session's
-memory for the skill-gap button, so after reopening an old chat, attach it again.
+listed in the sidebar. The CV is not kept here: the API saves its extracted skills as the
+user's profile, so any chat, old or new, can ask "job nào hợp em" without a new upload.
 Production (`docker-compose.prod.yml`) builds `chat/Dockerfile`, keeps history in a
 volume and refuses to start with the default password.

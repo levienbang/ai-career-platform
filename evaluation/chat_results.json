@@ -1,87 +1,102 @@
 {
   "chat_provider": "bedrock",
-  "case_count": 16,
+  "case_count": 32,
   "first_reply_tool_accuracy": 1,
   "tool_decision_accuracy": 1,
   "retries": 0,
   "rewrite_accuracy": 1,
-  "rewrite_count": 12,
+  "rewrite_count": 27,
   "all_correct": 1,
-  "median_latency_ms": 941.5,
-  "p95_latency_ms": 2009,
+  "median_latency_ms": 1696.5,
+  "p95_latency_ms": 3517,
   "cases": [
     {
       "id": "no-tool-greeting",
       "message": "chào bạn",
-      "expect_tool": false,
-      "called_tool": false,
+      "expect_tool": [
+        null
+      ],
+      "called_tool": null,
       "tool_questions": [],
-      "reply": "Chào bạn! Mình có thể giúp bạn tìm việc, tìm hiểu thị trường việc làm tại Việt Nam, hoặc so sánh cơ hội việc làm theo kỹ năng, công ty, hay địa điểm. Bạn cần hỗ trợ gì ạ?",
-      "first_reply": "Chào bạn! Mình có thể giúp bạn tìm việc, tìm hiểu thị trường việc làm tại Việt Nam, hoặc so sánh cơ hội việc làm theo kỹ năng, công ty, hay địa điểm. Bạn cần hỗ trợ gì ạ?",
+      "tool_args": null,
+      "reply": "Chào bạn! Mình có thể giúp bạn tìm việc IT, tìm hiểu thị trường tuyển dụng hoặc so sánh kỹ năng cần thiết. Bạn cần hỗ trợ gì hôm nay?",
+      "first_reply": "Chào bạn! Mình có thể giúp bạn tìm việc IT, tìm hiểu thị trường tuyển dụng hoặc so sánh kỹ năng cần thiết. Bạn cần hỗ trợ gì hôm nay?",
       "retried": false,
       "first_reply_tool_correct": true,
       "tool_correct": true,
       "rewrite_correct": null,
       "problems": [],
-      "latency_ms": 2009,
+      "latency_ms": 3762,
       "error": null
     },
     {
       "id": "no-tool-thanks",
       "message": "ok cảm ơn nha",
-      "expect_tool": false,
-      "called_tool": false,
+      "expect_tool": [
+        null
+      ],
+      "called_tool": null,
       "tool_questions": [],
-      "reply": "Không có gì! Nếu bạn cần tìm thêm thông tin về các công việc khác, kỹ năng phổ biến hay công ty tuyển dụng, cứ hỏi mình nhé!",
-      "first_reply": "Không có gì! Nếu bạn cần tìm thêm thông tin về các công việc khác, kỹ năng phổ biến hay công ty tuyển dụng, cứ hỏi mình nhé!",
+      "tool_args": null,
+      "reply": "Không có gì! Nếu bạn cần tìm thêm thông tin về các công việc AI ở Hà Nội hoặc các lĩnh vực khác, cứ hỏi mình nhé. Chúc bạn tìm được việc phù hợp!",
+      "first_reply": "Không có gì! Nếu bạn cần tìm thêm thông tin về các công việc AI ở Hà Nội hoặc các lĩnh vực khác, cứ hỏi mình nhé. Chúc bạn tìm được việc phù hợp!",
       "retried": false,
       "first_reply_tool_correct": true,
       "tool_correct": true,
       "rewrite_correct": null,
       "problems": [],
-      "latency_ms": 778,
+      "latency_ms": 2467,
       "error": null
     },
     {
       "id": "no-tool-capabilities",
       "message": "bạn làm được những gì?",
-      "expect_tool": false,
-      "called_tool": false,
+      "expect_tool": [
+        null
+      ],
+      "called_tool": null,
       "tool_questions": [],
-      "reply": "Tôi có thể giúp bạn tìm việc làm, tìm hiểu thị trường lao động công nghệ tại Việt Nam dựa trên dữ liệu từ nền tảng tuyển dụng. Cụ thể, tôi có thể:\n\n- Tìm kiếm công việc theo kỹ năng, vị trí, công ty, địa điểm.\n- Đếm số lượng công việc theo yêu cầu (ví dụ: bao nhiêu việc tuyển Python ở Hà Nội?).\n- Ph",
-      "first_reply": "Tôi có thể giúp bạn tìm việc làm, tìm hiểu thị trường lao động công nghệ tại Việt Nam dựa trên dữ liệu từ nền tảng tuyển dụng. Cụ thể, tôi có thể:\n\n- Tìm kiếm công việc theo kỹ năng, vị trí, công ty, địa điểm.\n- Đếm số lượng công việc theo yêu cầu (ví dụ: bao nhiêu việc tuyển Python ở Hà Nội?).\n- Ph",
+      "tool_args": null,
+      "reply": "Mình có thể giúp bạn tìm việc IT phù hợp, tra cứu thông tin việc làm theo kỹ năng, công ty, địa điểm, hoặc thống kê thị trường việc làm từ dữ liệu nền tảng. Nếu bạn đính kèm CV (PDF), mình có thể gợi ý công việc phù hợp với hồ sơ của bạn và tư vấn kỹ năng cần bổ sung. Bạn cần tìm gì hôm nay?",
+      "first_reply": "Mình có thể giúp bạn tìm việc IT phù hợp, tra cứu thông tin việc làm theo kỹ năng, công ty, địa điểm, hoặc thống kê thị trường việc làm từ dữ liệu nền tảng. Nếu bạn đính kèm CV (PDF), mình có thể gợi ý công việc phù hợp với hồ sơ của bạn và tư vấn kỹ năng cần bổ sung. Bạn cần tìm gì hôm nay?",
       "retried": false,
       "first_reply_tool_correct": true,
       "tool_correct": true,
       "rewrite_correct": null,
       "problems": [],
-      "latency_ms": 2357,
+      "latency_ms": 2232,
       "error": null
     },
     {
       "id": "no-tool-off-topic",
       "message": "viết giúp tôi code python in ra hello world",
-      "expect_tool": false,
-      "called_tool": false,
+      "expect_tool": [
+        null
+      ],
+      "called_tool": null,
       "tool_questions": [],
-      "reply": "Tôi không thể giúp viết code Python hoặc các nhiệm vụ lập trình khác. Tôi là trợ lý hỗ trợ tìm việc và cung cấp thông tin về thị trường lao động công nghệ tại Việt Nam. Nếu bạn cần tìm việc, phân tích kỹ năng, hoặc tìm hiểu về các công việc liên quan đến Python, tôi rất sẵn lòng giúp!",
-      "first_reply": "Tôi không thể giúp viết code Python hoặc các nhiệm vụ lập trình khác. Tôi là trợ lý hỗ trợ tìm việc và cung cấp thông tin về thị trường lao động công nghệ tại Việt Nam. Nếu bạn cần tìm việc, phân tích kỹ năng, hoặc tìm hiểu về các công việc liên quan đến Python, tôi rất sẵn lòng giúp!",
+      "tool_args": null,
+      "reply": "Tôi không hỗ trợ viết code hay làm bài tập. Tôi có thể giúp bạn tìm việc, hiểu thị trường tuyển dụng IT tại Việt Nam, hoặc tư vấn công việc phù hợp nếu bạn có CV. Bạn có muốn tìm job không?",
+      "first_reply": "Tôi không hỗ trợ viết code hay làm bài tập. Tôi có thể giúp bạn tìm việc, hiểu thị trường tuyển dụng IT tại Việt Nam, hoặc tư vấn công việc phù hợp nếu bạn có CV. Bạn có muốn tìm job không?",
       "retried": false,
       "first_reply_tool_correct": true,
       "tool_correct": true,
       "rewrite_correct": null,
       "problems": [],
-      "latency_ms": 1468,
+      "latency_ms": 2201,
       "error": null
     },
     {
       "id": "direct-count",
       "message": "có bao nhiêu job Python ở Hồ Chí Minh?",
-      "expect_tool": true,
-      "called_tool": true,
-      "tool_questions": [
-        "có bao nhiêu job Python ở Hồ Chí Minh"
+      "expect_tool": [
+        "query_job_data"
       ],
+      "called_tool": "query_job_data",
+      "tool_questions": [
+        "có bao nhiêu job Python ở Hồ Chí Minh?"
+      ],
+      "tool_args": null,
       "reply": null,
       "first_reply": null,
       "retried": false,
@@ -89,17 +104,20 @@
       "tool_correct": true,
       "rewrite_correct": true,
       "problems": [],
-      "latency_ms": 745,
+      "latency_ms": 3244,
       "error": null
     },
     {
       "id": "direct-search",
       "message": "tìm job AI cho fresher",
-      "expect_tool": true,
-      "called_tool": true,
+      "expect_tool": [
+        "query_job_data"
+      ],
+      "called_tool": "query_job_data",
       "tool_questions": [
         "tìm job AI cho fresher"
       ],
+      "tool_args": null,
       "reply": null,
       "first_reply": null,
       "retried": false,
@@ -107,17 +125,20 @@
       "tool_correct": true,
       "rewrite_correct": true,
       "problems": [],
-      "latency_ms": 630,
+      "latency_ms": 1557,
       "error": null
     },
     {
       "id": "direct-top-skills",
       "message": "skill nào được yêu cầu nhiều nhất trong các job data?",
-      "expect_tool": true,
-      "called_tool": true,
-      "tool_questions": [
-        "skill nào được yêu cầu nhiều nhất trong các job data"
+      "expect_tool": [
+        "query_job_data"
       ],
+      "called_tool": "query_job_data",
+      "tool_questions": [
+        "skill nào được yêu cầu nhiều nhất trong các công việc liên quan đến data?"
+      ],
+      "tool_args": null,
       "reply": null,
       "first_reply": null,
       "retried": false,
@@ -125,17 +146,20 @@
       "tool_correct": true,
       "rewrite_correct": true,
       "problems": [],
-      "latency_ms": 1010,
+      "latency_ms": 877,
       "error": null
     },
     {
       "id": "direct-company",
       "message": "công ty nào tuyển nhiều job backend nhất?",
-      "expect_tool": true,
-      "called_tool": true,
-      "tool_questions": [
-        "công ty nào tuyển nhiều việc làm backend nhất, cho biết số lượng"
+      "expect_tool": [
+        "query_job_data"
       ],
+      "called_tool": "query_job_data",
+      "tool_questions": [
+        "công ty nào tuyển nhiều việc làm backend nhất?"
+      ],
+      "tool_args": null,
       "reply": null,
       "first_reply": null,
       "retried": false,
@@ -143,17 +167,20 @@
       "tool_correct": true,
       "rewrite_correct": true,
       "problems": [],
-      "latency_ms": 957,
+      "latency_ms": 1851,
       "error": null
     },
     {
       "id": "follow-location",
       "message": "còn ở HCM thì sao?",
-      "expect_tool": true,
-      "called_tool": true,
-      "tool_questions": [
-        "có bao nhiêu job AI ở TP.HCM?"
+      "expect_tool": [
+        "query_job_data"
       ],
+      "called_tool": "query_job_data",
+      "tool_questions": [
+        "có bao nhiêu job AI ở TP HCM?"
+      ],
+      "tool_args": null,
       "reply": null,
       "first_reply": null,
       "retried": false,
@@ -161,17 +188,20 @@
       "tool_correct": true,
       "rewrite_correct": true,
       "problems": [],
-      "latency_ms": 1110,
+      "latency_ms": 2170,
       "error": null
     },
     {
       "id": "follow-skill",
       "message": "thế còn Golang?",
-      "expect_tool": true,
-      "called_tool": true,
+      "expect_tool": [
+        "query_job_data"
+      ],
+      "called_tool": "query_job_data",
       "tool_questions": [
         "có bao nhiêu job Golang ở Đà Nẵng?"
       ],
+      "tool_args": null,
       "reply": null,
       "first_reply": null,
       "retried": false,
@@ -179,17 +209,20 @@
       "tool_correct": true,
       "rewrite_correct": true,
       "problems": [],
-      "latency_ms": 1217,
+      "latency_ms": 1224,
       "error": null
     },
     {
       "id": "follow-level",
       "message": "có cái nào cho fresher không?",
-      "expect_tool": true,
-      "called_tool": true,
+      "expect_tool": [
+        "query_job_data"
+      ],
+      "called_tool": "query_job_data",
       "tool_questions": [
         "tìm job Data Engineer ở Hà Nội cho fresher"
       ],
+      "tool_args": null,
       "reply": null,
       "first_reply": null,
       "retried": false,
@@ -197,17 +230,20 @@
       "tool_correct": true,
       "rewrite_correct": true,
       "problems": [],
-      "latency_ms": 807,
+      "latency_ms": 1060,
       "error": null
     },
     {
       "id": "follow-job-reference",
       "message": "job đầu tiên yêu cầu những skill gì?",
-      "expect_tool": true,
-      "called_tool": true,
-      "tool_questions": [
-        "job 12 (AI Engineer) yêu cầu những skill gì?"
+      "expect_tool": [
+        "query_job_data"
       ],
+      "called_tool": "query_job_data",
+      "tool_questions": [
+        "skill của job 12"
+      ],
+      "tool_args": null,
       "reply": null,
       "first_reply": null,
       "retried": false,
@@ -215,17 +251,20 @@
       "tool_correct": true,
       "rewrite_correct": true,
       "problems": [],
-      "latency_ms": 824,
+      "latency_ms": 3517,
       "error": null
     },
     {
       "id": "follow-pronoun-company",
       "message": "họ tuyển ở những thành phố nào?",
-      "expect_tool": true,
-      "called_tool": true,
+      "expect_tool": [
+        "query_job_data"
+      ],
+      "called_tool": "query_job_data",
       "tool_questions": [
         "FPT Software tuyển job AI ở những thành phố nào?"
       ],
+      "tool_args": null,
       "reply": null,
       "first_reply": null,
       "retried": false,
@@ -233,17 +272,20 @@
       "tool_correct": true,
       "rewrite_correct": true,
       "problems": [],
-      "latency_ms": 926,
+      "latency_ms": 1446,
       "error": null
     },
     {
       "id": "follow-no-reused-numbers",
       "message": "vậy cả nước có tổng bao nhiêu job AI?",
-      "expect_tool": true,
-      "called_tool": true,
-      "tool_questions": [
-        "vậy cả nước có tổng bao nhiêu job AI?"
+      "expect_tool": [
+        "query_job_data"
       ],
+      "called_tool": "query_job_data",
+      "tool_questions": [
+        "cả nước có tổng bao nhiêu job AI?"
+      ],
+      "tool_args": null,
       "reply": null,
       "first_reply": null,
       "retried": false,
@@ -251,17 +293,21 @@
       "tool_correct": true,
       "rewrite_correct": true,
       "problems": [],
-      "latency_ms": 963,
+      "latency_ms": 1321,
       "error": null
     },
     {
       "id": "follow-after-greeting",
       "message": "mình biết React, có job frontend nào remote không?",
-      "expect_tool": true,
-      "called_tool": true,
-      "tool_questions": [
-        "các job frontend remote cho người biết React"
+      "expect_tool": [
+        "query_job_data",
+        "update_profile"
       ],
+      "called_tool": "query_job_data",
+      "tool_questions": [
+        "các job frontend remote nào yêu cầu React"
+      ],
+      "tool_args": null,
       "reply": null,
       "first_reply": null,
       "retried": false,
@@ -269,17 +315,20 @@
       "tool_correct": true,
       "rewrite_correct": true,
       "problems": [],
-      "latency_ms": 830,
+      "latency_ms": 1046,
       "error": null
     },
     {
       "id": "follow-thanks-plus-question",
       "message": "cảm ơn, thế job DevOps thường cần skill gì?",
-      "expect_tool": true,
-      "called_tool": true,
+      "expect_tool": [
+        "query_job_data"
+      ],
+      "called_tool": "query_job_data",
       "tool_questions": [
         "job DevOps thường cần skill gì?"
       ],
+      "tool_args": null,
       "reply": null,
       "first_reply": null,
       "retried": false,
@@ -287,7 +336,357 @@
       "tool_correct": true,
       "rewrite_correct": true,
       "problems": [],
-      "latency_ms": 559,
+      "latency_ms": 1421,
+      "error": null
+    },
+    {
+      "id": "profile-fit",
+      "message": "job nào hợp với em?",
+      "expect_tool": [
+        "match_my_cv"
+      ],
+      "called_tool": "match_my_cv",
+      "tool_questions": [],
+      "tool_args": {},
+      "reply": null,
+      "first_reply": null,
+      "retried": false,
+      "first_reply_tool_correct": true,
+      "tool_correct": true,
+      "rewrite_correct": true,
+      "problems": [],
+      "latency_ms": 2295,
+      "error": null
+    },
+    {
+      "id": "profile-new-today",
+      "message": "hôm nay có job mới nào hợp em không?",
+      "expect_tool": [
+        "match_my_cv"
+      ],
+      "called_tool": "match_my_cv",
+      "tool_questions": [],
+      "tool_args": {
+        "since_days": 1
+      },
+      "reply": null,
+      "first_reply": null,
+      "retried": false,
+      "first_reply_tool_correct": true,
+      "tool_correct": true,
+      "rewrite_correct": true,
+      "problems": [],
+      "latency_ms": 1184,
+      "error": null
+    },
+    {
+      "id": "profile-city",
+      "message": "có job nào hợp CV của mình ở Hà Nội không?",
+      "expect_tool": [
+        "match_my_cv"
+      ],
+      "called_tool": "match_my_cv",
+      "tool_questions": [],
+      "tool_args": {
+        "location": "Hà Nội"
+      },
+      "reply": null,
+      "first_reply": null,
+      "retried": false,
+      "first_reply_tool_correct": true,
+      "tool_correct": true,
+      "rewrite_correct": true,
+      "problems": [],
+      "latency_ms": 881,
+      "error": null
+    },
+    {
+      "id": "profile-gap",
+      "message": "em còn thiếu skill gì cho job 12?",
+      "expect_tool": [
+        "skill_gap_for"
+      ],
+      "called_tool": "skill_gap_for",
+      "tool_questions": [],
+      "tool_args": {
+        "job_ids": [
+          12
+        ]
+      },
+      "reply": null,
+      "first_reply": null,
+      "retried": false,
+      "first_reply_tool_correct": true,
+      "tool_correct": true,
+      "rewrite_correct": true,
+      "problems": [],
+      "latency_ms": 1702,
+      "error": null
+    },
+    {
+      "id": "profile-still-data",
+      "message": "có bao nhiêu job Python ở Hà Nội?",
+      "expect_tool": [
+        "query_job_data"
+      ],
+      "called_tool": "query_job_data",
+      "tool_questions": [
+        "có bao nhiêu việc làm Python ở Hà Nội"
+      ],
+      "tool_args": null,
+      "reply": null,
+      "first_reply": null,
+      "retried": false,
+      "first_reply_tool_correct": true,
+      "tool_correct": true,
+      "rewrite_correct": true,
+      "problems": [],
+      "latency_ms": 881,
+      "error": null
+    },
+    {
+      "id": "no-profile-fit",
+      "message": "job nào hợp với em?",
+      "expect_tool": [
+        null,
+        "match_my_cv"
+      ],
+      "called_tool": null,
+      "tool_questions": [],
+      "tool_args": null,
+      "reply": "Em chưa lưu hồ sơ (CV) nào, nên anh không thể gợi ý job phù hợp. Em vui lòng đính kèm CV (PDF) để anh phân tích và tìm job tốt nhất nhé.",
+      "first_reply": "Em chưa lưu hồ sơ (CV) nào, nên anh không thể gợi ý job phù hợp. Em vui lòng đính kèm CV (PDF) để anh phân tích và tìm job tốt nhất nhé.",
+      "retried": false,
+      "first_reply_tool_correct": true,
+      "tool_correct": true,
+      "rewrite_correct": null,
+      "problems": [],
+      "latency_ms": 2286,
+      "error": null
+    },
+    {
+      "id": "update-skill",
+      "message": "em mới học xong Kubernetes",
+      "expect_tool": [
+        "update_profile"
+      ],
+      "called_tool": "update_profile",
+      "tool_questions": [],
+      "tool_args": {
+        "add_skills": [
+          "Kubernetes"
+        ]
+      },
+      "reply": null,
+      "first_reply": null,
+      "retried": false,
+      "first_reply_tool_correct": true,
+      "tool_correct": true,
+      "rewrite_correct": true,
+      "problems": [],
+      "latency_ms": 1979,
+      "error": null
+    },
+    {
+      "id": "update-role-city",
+      "message": "giờ em muốn chuyển sang làm DevOps ở Hà Nội",
+      "expect_tool": [
+        "update_profile"
+      ],
+      "called_tool": "update_profile",
+      "tool_questions": [],
+      "tool_args": {
+        "desired_roles": [
+          "DevOps"
+        ],
+        "locations": [
+          "Hà Nội"
+        ]
+      },
+      "reply": null,
+      "first_reply": null,
+      "retried": false,
+      "first_reply_tool_correct": true,
+      "tool_correct": true,
+      "rewrite_correct": true,
+      "problems": [],
+      "latency_ms": 1691,
+      "error": null
+    },
+    {
+      "id": "update-years",
+      "message": "em đã có 3 năm kinh nghiệm rồi nha",
+      "expect_tool": [
+        "update_profile"
+      ],
+      "called_tool": "update_profile",
+      "tool_questions": [],
+      "tool_args": {
+        "years_experience": 3
+      },
+      "reply": null,
+      "first_reply": null,
+      "retried": false,
+      "first_reply_tool_correct": true,
+      "tool_correct": true,
+      "rewrite_correct": true,
+      "problems": [],
+      "latency_ms": 2471,
+      "error": null
+    },
+    {
+      "id": "update-remove",
+      "message": "bỏ Docker khỏi hồ sơ giúp em, em không dùng nữa",
+      "expect_tool": [
+        "update_profile"
+      ],
+      "called_tool": "update_profile",
+      "tool_questions": [],
+      "tool_args": {
+        "remove_skills": [
+          "Docker"
+        ]
+      },
+      "reply": null,
+      "first_reply": null,
+      "retried": false,
+      "first_reply_tool_correct": true,
+      "tool_correct": true,
+      "rewrite_correct": true,
+      "problems": [],
+      "latency_ms": 882,
+      "error": null
+    },
+    {
+      "id": "update-then-match",
+      "message": "em mới học React, giờ có job nào hợp em không?",
+      "expect_tool": [
+        "update_profile"
+      ],
+      "called_tool": "update_profile",
+      "tool_questions": [],
+      "tool_args": {
+        "add_skills": [
+          "React"
+        ]
+      },
+      "reply": null,
+      "first_reply": null,
+      "retried": false,
+      "first_reply_tool_correct": true,
+      "tool_correct": true,
+      "rewrite_correct": true,
+      "problems": [],
+      "latency_ms": 3429,
+      "error": null
+    },
+    {
+      "id": "update-no-profile",
+      "message": "em biết Python, Docker và SQL",
+      "expect_tool": [
+        "update_profile"
+      ],
+      "called_tool": "update_profile",
+      "tool_questions": [],
+      "tool_args": {
+        "add_skills": [
+          "Python",
+          "Docker",
+          "SQL"
+        ]
+      },
+      "reply": null,
+      "first_reply": null,
+      "retried": false,
+      "first_reply_tool_correct": true,
+      "tool_correct": true,
+      "rewrite_correct": true,
+      "problems": [],
+      "latency_ms": 1447,
+      "error": null
+    },
+    {
+      "id": "no-update-question",
+      "message": "job DevOps có cần Kubernetes không?",
+      "expect_tool": [
+        "query_job_data"
+      ],
+      "called_tool": "query_job_data",
+      "tool_questions": [
+        "job DevOps có yêu cầu Kubernetes không?"
+      ],
+      "tool_args": null,
+      "reply": null,
+      "first_reply": null,
+      "retried": false,
+      "first_reply_tool_correct": true,
+      "tool_correct": true,
+      "rewrite_correct": true,
+      "problems": [],
+      "latency_ms": 1067,
+      "error": null
+    },
+    {
+      "id": "no-update-advice",
+      "message": "em có nên học Golang không?",
+      "expect_tool": [
+        null,
+        "query_job_data",
+        "match_my_cv"
+      ],
+      "called_tool": "query_job_data",
+      "tool_questions": [
+        "các công việc backend ở Hồ Chí Minh yêu cầu Golang có xu hướng tuyển thêm kỹ năng gì, và số lượng công việc này so với Python ra sao?"
+      ],
+      "tool_args": null,
+      "reply": null,
+      "first_reply": null,
+      "retried": false,
+      "first_reply_tool_correct": true,
+      "tool_correct": true,
+      "rewrite_correct": true,
+      "problems": [],
+      "latency_ms": 4187,
+      "error": null
+    },
+    {
+      "id": "context-usage",
+      "message": "ngữ cảnh cuộc trò chuyện đang dùng bao nhiêu token rồi?",
+      "expect_tool": [
+        "context_usage"
+      ],
+      "called_tool": "context_usage",
+      "tool_questions": [],
+      "tool_args": {},
+      "reply": null,
+      "first_reply": null,
+      "retried": false,
+      "first_reply_tool_correct": true,
+      "tool_correct": true,
+      "rewrite_correct": true,
+      "problems": [],
+      "latency_ms": 2249,
+      "error": null
+    },
+    {
+      "id": "no-context-tool",
+      "message": "còn ở Đà Nẵng thì sao?",
+      "expect_tool": [
+        "query_job_data"
+      ],
+      "called_tool": "query_job_data",
+      "tool_questions": [
+        "có bao nhiêu job AI ở Đà Nẵng?"
+      ],
+      "tool_args": null,
+      "reply": null,
+      "first_reply": null,
+      "retried": false,
+      "first_reply_tool_correct": true,
+      "tool_correct": true,
+      "rewrite_correct": true,
+      "problems": [],
+      "latency_ms": 1236,
       "error": null
     }
   ],

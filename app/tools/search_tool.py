@@ -33,6 +33,22 @@ class SearchToolResult(BaseModel):
     jobs: list[SearchToolJob]
     reranker: Literal["llm", "cross_encoder", "none"] | None = None
     reranker_fallback: bool = False
+    # Jobs the LLM reranker scored under SEARCH_MIN_RELEVANCE, removed from ``jobs``.
+    low_relevance_dropped: int = 0
+
+
+def drop_low_relevance(result: SearchToolResult, min_relevance: float) -> SearchToolResult:
+    """Remove jobs the LLM reranker scored under ``min_relevance``.
+
+    Only LLM relevance is on a calibrated 0..1 scale; cross-encoder logits and hybrid
+    RRF scores are not, so their results pass through unchanged.
+    """
+    if result.reranker != "llm" or min_relevance <= 0:
+        return result
+    kept = [job for job in result.jobs if job.score >= min_relevance]
+    return result.model_copy(
+        update={"jobs": kept, "low_relevance_dropped": len(result.jobs) - len(kept)}
+    )
 
 
 class RerankedJobSearchTool:

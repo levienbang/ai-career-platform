@@ -192,7 +192,6 @@ def test_cv_match_sklearn_job_has_full_skill_score_after_seed(db_session):
     from types import SimpleNamespace
 
     from app.config import Settings
-    from app.cv.match import CVMatchService
     from app.retrieval.types import SearchHit
 
     extracted = Skill(canonical_name="sklearn", origin="extracted")
@@ -213,14 +212,17 @@ def test_cv_match_sklearn_job_has_full_skill_score_after_seed(db_session):
         required_skills=["Scikit-learn"],
         preferred_skills=[],
     )
-    service = CVMatchService(
-        db_session,
-        SimpleNamespace(load=lambda _c, **_kw: "Used Scikit-learn"),
-        SimpleNamespace(extract=lambda _t: profile),
-        SimpleNamespace(search=lambda _q, **_kw: [hit]),
-        Settings(_env_file=None),
+    from app.profiles.service import ProfileService
+
+    service = ProfileService(db_session, Settings(_env_file=None, cv_match_min_skills=1))
+    service.save_from_cv(
+        "u1",
+        b"%PDF-test",
+        loader=SimpleNamespace(load=lambda _c, **_kw: "Used Scikit-learn"),
+        extractor=SimpleNamespace(extract=lambda _t: profile),
+        max_pages=5,
     )
-    match = service.invoke(b"%PDF-test", limit=1, max_pages=5).jobs[0]
+    match = service.match("u1", SimpleNamespace(search=lambda _q, **_kw: [hit]), limit=1).matches[0]
     assert match.matched_skills == ["Scikit-learn"]
     assert match.missing_required_skills == []
     assert match.fit_score == 1.0

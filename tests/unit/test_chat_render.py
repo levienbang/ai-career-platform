@@ -74,19 +74,10 @@ def test_chat_answer_labels_each_lookup_when_there_are_several() -> None:
     assert "⚠️ sql: retried" in markdown
 
 
-def test_context_meter_shows_usage_against_the_budget() -> None:
-    data = {
-        "answer": "ok",
-        "context_tokens": 20_100,
-        "context_limit": 100_000,
-        "tokens_used": 25_400,
-        "history_dropped": 3,
-    }
+def test_context_usage_is_not_shown_under_every_reply() -> None:
+    data = {"answer": "ok", "context_tokens": 20_100, "context_limit": 100_000}
 
-    assert render.chat_answer(data).endswith(
-        "_📊 Ngữ cảnh: 20.1K / 100K token (20%) · lượt này tốn 25.4K token"
-        " · đã bỏ 3 tin cũ cho vừa ngữ cảnh_"
-    )
+    assert render.chat_answer(data) == "ok"  # the chat model reports it when asked
 
 
 def test_greeting_has_no_tables() -> None:
@@ -132,3 +123,45 @@ def test_chat_history_sends_text_only() -> None:
     ]
     assert len(history) == 3
     assert len(history[-1]["content"]) == context.MAX_TURN_CHARS
+
+
+def test_profile_runs_render_as_tables_and_replay_as_calls() -> None:
+    context = _load("context")
+    run = {
+        "tool": "match_my_cv",
+        "args": {"location": "HCM"},
+        "matches": [
+            {
+                "job_id": 12,
+                "final_score": 0.712,
+                "title": "AI Engineer",
+                "location": "hồ chí minh",
+                "matched_skills": ["Python"],
+                "missing_required_skills": ["PyTorch"],
+            }
+        ],
+        "gaps": [],
+        "notice": None,
+    }
+    data = {"answer": "Job 12 hợp nhất.", "profile_runs": [run]}
+
+    markdown = render.chat_answer(data)
+    history = context.chat_history([{"role": "assistant", "kind": "chat", "data": data}])
+
+    assert "**Job hợp với hồ sơ của bạn**" in markdown and "PyTorch" in markdown
+    assert history[0]["calls"] == [{"name": "match_my_cv", "args": {"location": "HCM"}}]
+
+
+def test_profile_saved_message_hides_fields_the_cv_did_not_state() -> None:
+    saved = render.profile_saved(
+        {
+            "saved": True,
+            "recognized_skills": ["Docker", "Python", "SQL"],
+            "profile": {"years_experience": None, "desired_roles": [], "locations": ["HCM"]},
+        },
+        "cv.pdf",
+    )
+    refused = render.profile_saved({"saved": False, "recognized_skills": ["Excel"]}, "cv.pdf")
+
+    assert "3 skill" in saved and "Nơi làm: HCM" in saved and "Kinh nghiệm" not in saved
+    assert "chưa được lưu" in refused

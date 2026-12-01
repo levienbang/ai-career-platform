@@ -1,3 +1,4 @@
+import os
 from dataclasses import replace
 
 import pytest
@@ -16,6 +17,9 @@ from app.schemas.ingestion import JobExtraction, RawJobRecord
 
 # Tests must not read a developer's local .env (real keys, DB and collection names).
 Settings.model_config["env_file"] = None
+# Fixture CVs name one or two skills to test match scoring; the "too few skills" gate has
+# its own test (test_cv_match.py) that sets the threshold explicitly.
+os.environ.setdefault("CV_MATCH_MIN_SKILLS", "0")
 get_settings.cache_clear()
 
 

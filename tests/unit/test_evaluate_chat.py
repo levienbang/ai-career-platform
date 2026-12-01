@@ -76,6 +76,8 @@ def test_case_file_is_well_formed() -> None:
     cases = json.loads(CASES_FILE.read_text(encoding="utf-8"))
     assert len({case["id"] for case in cases}) == len(cases)
     for case in cases:
+        if "expect_tool_name" in case or "accept_tools" in case:
+            continue  # profile-tool cases check arguments, not rewrite keywords
         assert case["expect_tool"] == bool(case.get("must_contain"))
 
 

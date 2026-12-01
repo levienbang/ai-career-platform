@@ -59,6 +59,8 @@ class Settings(BaseSettings):
     agent_search_limit: int = Field(default=5, ge=1, le=20)
     agent_tool_max_retries: int = Field(default=1, ge=0, le=2)
     sql_max_rows: int = Field(default=100, ge=1, le=1_000)
+    # Rewrites after the validator or PostgreSQL rejects the generated SQL (0 = none).
+    sql_max_repairs: int = Field(default=2, ge=0, le=3)
     sql_statement_timeout_ms: int = Field(default=3_000, ge=100, le=30_000)
     embedding_provider: str = "google"
     embedding_model: str = "gemini-embedding-001"
@@ -94,16 +96,33 @@ class Settings(BaseSettings):
     max_cv_pages: int = Field(default=5, ge=1, le=20)
     cv_match_candidates: int = Field(default=50, ge=1, le=200)
     cv_match_semantic_weight: float = Field(default=0.6, ge=0, le=1)
+    # "No matching job" gates, calibrated in evaluation/evaluate_abstain.py. The platform
+    # holds IT jobs only, so without them a chef query or a nurse CV still gets the
+    # nearest IT jobs. A CV needs this many skills from the job taxonomy (IT CVs had 7-12,
+    # non-IT 0-2); a reranked job needs this LLM relevance (drops 2/71 relevant jobs and
+    # 9/16 irrelevant ones). 0 turns a gate off.
+    cv_match_min_skills: int = Field(default=3, ge=0, le=20)
+    search_min_relevance: float = Field(default=0.3, ge=0, le=1)
     # Public deployment guards; unset/0 keeps local development open.
     admin_api_key: str | None = None
+    # Shared by the chat app and the API: required on routes that read or write a user's
+    # saved profile, and on /agent/chat when it names a user. Unset in local development.
+    chat_service_key: str | None = None
     public_rate_limit_per_minute: int = Field(default=0, ge=0, le=1000)
     public_daily_limit: int = Field(default=0, ge=0, le=100_000)
     cv_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
-    # OCR scanned CVs (empty text layer) with Apple Vision; needs macOS + `--extra ocr`.
+    # OCR scanned CVs (no text layer) with a Gemini vision model, using EMBEDDING_API_KEY.
+    # The scanned PDF is sent to Google; set false to refuse scanned CVs instead.
     cv_ocr_enabled: bool = True
+    cv_ocr_model: str = "gemini-3.5-flash-lite"
     langsmith_tracing: bool = False
     langsmith_api_key: SecretStr | None = None
     langsmith_project: str = "ai-career-platform"
+    # Langfuse Cloud tracing of the chat and agent graphs (prompts, tool calls, tokens,
+    # latency, cost). Off without both keys. CV extraction is never traced.
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: SecretStr | None = None
+    langfuse_host: str = "https://cloud.langfuse.com"
 
     @field_validator("deepseek_model")
     @classmethod

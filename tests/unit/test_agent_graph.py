@@ -204,3 +204,87 @@ def test_configuration_errors_are_not_retried() -> None:
     assert sql_tool.calls == 1
     assert search_tool.calls == 1
     assert sql_result.errors and search_result.errors
+
+
+class FixingGenerator:
+    """SQL writer that gets it right only after seeing ``fails`` errors as feedback."""
+
+    def __init__(self, bad: list[str], good: str) -> None:
+        self.bad, self.good = list(bad), good
+        self.feedback: list[str | None] = []
+
+    def generate(self, question: str, feedback: str | None = None) -> str:
+        self.feedback.append(feedback)
+        return self.bad.pop(0) if self.bad else self.good
+
+
+class OneRowExecutor:
+    def __init__(self, fail_on: str | None = None) -> None:
+        self.fail_on = fail_on
+
+    def execute(self, sql: str) -> SQLToolResult:
+        from app.tools.sql_tool import SQLExecutionError
+
+        if self.fail_on and self.fail_on in sql:
+            raise SQLExecutionError(
+                'Read-only SQL execution failed: column "salary" does not exist'
+            )
+        return SQLToolResult(sql=sql, columns=["count"], rows=[[4]], row_count=1)
+
+
+def _sql_agent(generator, executor, *, repairs: int = 2) -> CareerAgent:
+    from app.tools.sql_tool import SQLAnalyticsTool, SQLSafetyValidator
+
+    tool = SQLAnalyticsTool(generator, SQLSafetyValidator(), executor)
+    return CareerAgent(
+        FakeRouter("sql"), tool, FakeSearchTool(), tool_max_retries=0, sql_max_repairs=repairs
+    )
+
+
+GOOD_SQL = "SELECT COUNT(id) AS count FROM jobs"
+
+
+def test_rejected_sql_goes_back_to_the_writer_with_its_error() -> None:
+    generator = FixingGenerator(["SELECT * FROM jobs"], GOOD_SQL)
+
+    result = _sql_agent(generator, OneRowExecutor()).invoke("count jobs")
+
+    assert result.sql_result.rows == [[4]] and result.errors == []
+    assert result.sql_repairs == 1
+    assert generator.feedback[0] is None
+    assert "SELECT * FROM jobs" in generator.feedback[1]
+    assert "SELECT * is not allowed" in generator.feedback[1]
+
+
+def test_database_errors_are_repaired_too() -> None:
+    generator = FixingGenerator(["SELECT salary FROM jobs"], GOOD_SQL)
+    executor = OneRowExecutor(fail_on="salary")
+    # The validator would stop an unknown column first; let this one reach the database.
+    agent = _sql_agent(generator, executor)
+    agent.sql_tool.validator.validate = lambda sql, job_ids=None: sql
+
+    result = agent.invoke("average salary")
+
+    assert result.sql_repairs == 1 and result.sql_result.rows == [[4]]
+    assert 'column "salary" does not exist' in generator.feedback[1]
+
+
+def test_repairs_stop_at_the_limit_and_report_the_last_error() -> None:
+    generator = FixingGenerator(["SELECT * FROM jobs"] * 5, GOOD_SQL)
+
+    result = _sql_agent(generator, OneRowExecutor(), repairs=2).invoke("count jobs")
+
+    assert len(generator.feedback) == 3  # first try + 2 repairs
+    assert result.sql_repairs == 2 and result.sql_result is None
+    assert result.errors and "SELECT *" in result.errors[0]
+    assert result.answer == "Unable to answer because a required tool failed."
+
+
+def test_no_repair_when_disabled_or_for_other_failures() -> None:
+    generator = FixingGenerator(["SELECT * FROM jobs"], GOOD_SQL)
+    assert _sql_agent(generator, OneRowExecutor(), repairs=0).invoke("q").sql_repairs == 0
+    assert len(generator.feedback) == 1
+
+    tool = FakeSQLTool(fail=True)  # an outage is retried, not sent back as feedback
+    result = CareerAgent(FakeRouter("sql"), tool, FakeSearchTool(), tool_max_retries=1).invoke("q")
+    assert tool.calls == 2 and result.sql_repairs == 0 and result.errors

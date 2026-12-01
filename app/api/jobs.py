@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
@@ -13,9 +13,7 @@ from app.ingestion.extractor import (
 )
 from app.ingestion.loader import JobLoadError, load_job_records
 from app.ingestion.pipeline import JobIngestionPipeline
-from app.jobs import JobNotFoundError, get_job, list_jobs
 from app.schemas.ingestion import ImportResult
-from app.schemas.jobs import JobResponse
 from app.security import AdminKey
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
@@ -58,22 +56,3 @@ async def import_jobs(
     return await run_in_threadpool(
         JobIngestionPipeline(db, extractor, settings).import_records, records
     )
-
-
-@router.get("", response_model=list[JobResponse])
-def read_jobs(
-    db: DbSession,
-    offset: Annotated[int, Query(ge=0)] = 0,
-    limit: Annotated[int, Query(ge=1, le=100)] = 20,
-) -> list[JobResponse]:
-    return list_jobs(db, offset=offset, limit=limit)
-
-
-@router.get("/{job_id}", response_model=JobResponse)
-def read_job(job_id: int, db: DbSession) -> JobResponse:
-    try:
-        return get_job(db, job_id)
-    except JobNotFoundError as error:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Job not found"
-        ) from error

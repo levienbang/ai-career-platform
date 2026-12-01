@@ -1,14 +1,14 @@
 import pytest
 
-from app.api.agent import get_career_agent
+from app.api.agent import get_chatbot
 from app.config import Settings, get_settings
-from app.graph.builder import AgentRunResult
+from app.graph.chatbot import ChatRunResult
 from app.security import paid_call_limiter
 
 
-class FakeAgent:
-    def invoke(self, question: str) -> AgentRunResult:
-        return AgentRunResult(question=question, route="sql", answer="ok", latency_ms=1)
+class FakeChatbot:
+    def invoke(self, message, history, profile=None) -> ChatRunResult:
+        return ChatRunResult(answer="ok", latency_ms=1)
 
 
 @pytest.fixture
@@ -18,7 +18,7 @@ def configure(client):
     def apply(**values):
         settings = Settings(_env_file=None, **values)
         client.app.dependency_overrides[get_settings] = lambda: settings
-        client.app.dependency_overrides[get_career_agent] = lambda: FakeAgent()
+        client.app.dependency_overrides[get_chatbot] = lambda: FakeChatbot()
         return client
 
     yield apply
@@ -46,18 +46,19 @@ def test_correct_admin_key_passes_the_guard(configure):
 
 def test_paid_routes_are_limited_per_minute(configure):
     client = configure(public_rate_limit_per_minute=2)
-    body = {"question": "Có bao nhiêu job?"}
-    assert client.post("/agent/query", json=body).status_code == 200
-    assert client.post("/agent/query", json=body).status_code == 200
-    limited = client.post("/agent/query", json=body)
+    body = {"message": "Có bao nhiêu job?"}
+    assert client.post("/agent/chat", json=body).status_code == 200
+    assert client.post("/agent/chat", json=body).status_code == 200
+    limited = client.post("/agent/chat", json=body)
     assert limited.status_code == 429
     assert int(limited.headers["Retry-After"]) >= 1
     # Free routes stay unlimited.
-    assert client.post("/search/keyword", json={"query": "python"}).status_code == 200
+    for _ in range(3):
+        assert client.get("/health").status_code == 200
 
 
 def test_paid_routes_are_unlimited_by_default(configure):
     client = configure()
     for _ in range(5):
-        response = client.post("/agent/query", json={"question": "Có bao nhiêu job?"})
+        response = client.post("/agent/chat", json={"message": "Có bao nhiêu job?"})
         assert response.status_code == 200
