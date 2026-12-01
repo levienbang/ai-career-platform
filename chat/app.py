@@ -246,9 +246,9 @@ WAIT_WORDS = [
     "Asking the database nicely",
     "Reranking",
 ]
-WAIT_WORD_SECONDS = 2
+WAIT_WORD_SECONDS = 4
 WAIT_GLYPHS = "·✢✳✶✻✽✻✶✳✢"
-WAIT_TICK_SECONDS = 0.4
+WAIT_TICK_SECONDS = 0.5
 
 
 @cl.data_layer
