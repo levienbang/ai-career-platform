@@ -5,7 +5,9 @@ CHAT_PASSWORD before exposing it; APP_ENV=production refuses the default.
 
 - Text goes to POST /agent/chat with the last turns as plain text (context.py): the
   chat model answers directly or calls the agent (router -> SQL / search) for data.
-- Attach a PDF to match a CV (/cv/match, then a skill-gap button for /cv/upload).
+- Attach a PDF CV to save it as the user's profile (/profile/cv); the chat then answers
+  "which jobs fit me" from it (match_my_cv, skill_gap_for), in this and later chats.
+  Type "hồ sơ" to see it and "xoá hồ sơ" to delete it.
 - Attach a .json/.csv job file to import it (/jobs/import).
 - Admin buttons run at once (stats, skill review, index, LLM check); type "admin" to
   show them again. Chats are saved in a local SQLite file (history.py).
@@ -26,9 +28,11 @@ PASSWORD = os.getenv("CHAT_PASSWORD", "admin")
 if os.getenv("APP_ENV") == "production" and PASSWORD == "admin":
     raise RuntimeError("Set CHAT_PASSWORD: the default admin password is for local use only")
 REVIEW_PAGE = 10
-GAP_TOP = 5
 HISTORY_TURNS = 400  # the API trims to its token budget
 MENU_WORDS = {"admin", "menu", "quản trị", "quan tri"}
+SHOW_PROFILE_WORDS = {"hồ sơ", "ho so", "hồ sơ của tôi", "hồ sơ của mình"}
+DELETE_PROFILE_WORDS = {"xoá hồ sơ", "xóa hồ sơ", "xoa ho so"}
+FIT_QUESTION = "Tìm job phù hợp với hồ sơ của mình"
 
 
 @cl.data_layer
@@ -106,15 +110,25 @@ def _kind(element) -> str | None:
     return None
 
 
+def _user_id() -> str | None:
+    user = cl.user_session.get("user")
+    return getattr(user, "identifier", None)
+
+
 @cl.on_message
 async def on_message(message: cl.Message) -> None:
     text = message.content.strip()
     files = [(el, _kind(el)) for el in message.elements if el.path and _kind(el)]
+    command = text.lower()
     if files:
         element, kind = files[0]
-        await (_match_cv(element, text) if kind == "pdf" else _import(element))
-    elif text.lower() in MENU_WORDS:
+        await (_save_cv(element, text) if kind == "pdf" else _import(element))
+    elif command in MENU_WORDS:
         await _say("**Công cụ quản trị**: bấm để chạy.", toolbar=True)
+    elif command in SHOW_PROFILE_WORDS:
+        await _show_profile()
+    elif command in DELETE_PROFILE_WORDS:
+        await _delete_profile()
     elif text:
         await _ask_agent(text)
 
@@ -128,8 +142,13 @@ async def _ask_agent(text: str) -> None:
     # data lookups the chat model made (route, SQL) as child steps.
     async with cl.Step(name="Trợ lý", type="run") as turn:
         turn.input = text
-        data, error = await api.chat(text, history)
+        data, error = await api.chat(text, history, _user_id())
         if data:
+            for run in data.get("profile_runs") or []:
+                async with cl.Step(name="Theo hồ sơ", type="tool") as step:
+                    step.input = f"{run['tool']} {run.get('args') or {}}"
+                    found = len(run.get("matches") or run.get("gaps") or [])
+                    step.output = run.get("notice") or f"{found} kết quả"
             runs = data.get("tool_runs") or []
             for run in runs:
                 async with cl.Step(name="Tra dữ liệu", type="tool") as step:
@@ -138,7 +157,8 @@ async def _ask_agent(text: str) -> None:
                 if run.get("sql_result"):
                     async with cl.Step(name="SQL do LLM viết", type="tool", language="sql") as step:
                         step.output = run["sql_result"]["sql"]
-            lookups = f"{len(runs)} lần tra dữ liệu" if runs else "trả lời trực tiếp"
+            count = len(runs) + len(data.get("profile_runs") or [])
+            lookups = f"{count} lần tra dữ liệu" if count else "trả lời trực tiếp"
             turn.output = (
                 f"{lookups} · {data.get('llm_calls', 0)} lượt gọi model · "
                 f"{data.get('latency_ms', 0) / 1000:.1f}s"
@@ -152,43 +172,51 @@ async def _ask_agent(text: str) -> None:
     _remember(text, {"role": "assistant", "kind": "chat", "data": data})
 
 
-async def _match_cv(pdf, text: str) -> None:
-    content = Path(pdf.path).read_bytes()
-    if text:
-        await _say("_Lưu ý: phần chữ gửi kèm CV chưa được dùng; hệ thống chỉ chạy CV match._")
-    async with cl.Step(name="CV match", type="tool") as step:
+async def _save_cv(pdf, text: str) -> None:
+    """Save the CV as the user's profile, then answer the text sent with it (or find
+    fitting jobs when none was)."""
+    user_id = _user_id()
+    if not user_id:
+        await _say("❌ Cần đăng nhập để lưu hồ sơ.")
+        return
+    async with cl.Step(name="Lưu hồ sơ từ CV", type="tool") as step:
         step.input = pdf.name
-        data, error = await api.match_cv(pdf.name, content)
+        data, error = await api.save_cv(user_id, pdf.name, Path(pdf.path).read_bytes())
+        step.output = error or ("đã lưu" if data.get("saved") else data.get("notice"))
     if error:
         await _say(f"❌ {error}")
         return
-    # The PDF stays in this session's memory only, for the skill-gap button.
-    job_ids = [job["job_id"] for job in data.get("jobs", [])]
-    cl.user_session.set("cv", {"name": pdf.name, "content": content, "job_ids": job_ids})
-    actions = []
-    if job_ids:
-        actions.append(
-            cl.Action(
-                name="skill_gap",
-                payload={},
-                label=f"Phân tích skill gap với top {min(GAP_TOP, len(job_ids))} job",
-                icon="search-check",
-            )
-        )
-    await _say(render.cv_match(data, pdf.name), actions=actions)
-    _remember(f"CV: {pdf.name}", {"role": "assistant", "kind": "cv_match", "data": data})
+    reply = render.profile_saved(data, pdf.name)
+    await _say(reply)
+    _remember(
+        f"CV: {pdf.name}", {"role": "assistant", "kind": "profile", "data": {"answer": reply}}
+    )
+    if data.get("saved"):
+        await _ask_agent(text or FIT_QUESTION)
 
 
-@cl.action_callback("skill_gap")
-async def on_skill_gap(action: cl.Action) -> None:
-    cv = cl.user_session.get("cv")
-    if not cv:
-        await _say("Hãy gửi lại CV (khi mở lại cuộc trò chuyện cũ, CV không còn trong bộ nhớ).")
+async def _show_profile() -> None:
+    user_id = _user_id()
+    data, error = await api.get_profile(user_id) if user_id else (None, "chưa đăng nhập")
+    if error:
+        await _say("Chưa có hồ sơ: gửi CV (PDF) để lưu.")
         return
-    data, error = await api.skill_gap(cv["name"], cv["content"], cv["job_ids"][:GAP_TOP])
-    await _say(f"❌ {error}" if error else render.skill_gap(data, cv["name"]))
-    if data:
-        _remember("skill gap", {"role": "assistant", "kind": "cv_gap", "data": data})
+    await _say(
+        render.profile_saved(
+            {
+                "saved": True,
+                "profile": data,
+                "recognized_skills": [item["skill"] for item in data.get("skills", [])],
+            },
+            "hồ sơ đã lưu",
+        )
+    )
+
+
+async def _delete_profile() -> None:
+    user_id = _user_id()
+    _, error = await api.delete_profile(user_id) if user_id else (None, "chưa đăng nhập")
+    await _say("Chưa có hồ sơ nào để xoá." if error else "Đã xoá hồ sơ đã lưu.")
 
 
 # ----------------------------------------------------------------- admin

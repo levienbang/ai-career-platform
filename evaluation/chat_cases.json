@@ -342,5 +342,71 @@
         "yeu cau"
       ]
     ]
+  },
+  {
+    "id": "profile-fit",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "job nào hợp với em?",
+    "expect_tool": false,
+    "expect_tool_name": "match_my_cv"
+  },
+  {
+    "id": "profile-new-today",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "hôm nay có job mới nào hợp em không?",
+    "expect_tool": false,
+    "expect_tool_name": "match_my_cv",
+    "expect_args": {
+      "since_days": 1
+    }
+  },
+  {
+    "id": "profile-city",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "có job nào hợp CV của mình ở Hà Nội không?",
+    "expect_tool": false,
+    "expect_tool_name": "match_my_cv",
+    "expect_args": {
+      "location": [
+        "ha noi",
+        "hn",
+        "hanoi"
+      ]
+    }
+  },
+  {
+    "id": "profile-gap",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "em còn thiếu skill gì cho job 12?",
+    "expect_tool": false,
+    "expect_tool_name": "skill_gap_for",
+    "expect_args": {
+      "job_ids": [
+        12
+      ]
+    }
+  },
+  {
+    "id": "profile-still-data",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "có bao nhiêu job Python ở Hà Nội?",
+    "expect_tool": true,
+    "must_contain": [
+      [
+        "python"
+      ],
+      [
+        "ha noi"
+      ]
+    ]
+  },
+  {
+    "id": "no-profile-fit",
+    "message": "job nào hợp với em?",
+    "expect_tool": false,
+    "accept_tools": [
+      null,
+      "match_my_cv"
+    ]
   }
 ]

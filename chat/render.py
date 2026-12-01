@@ -88,6 +88,65 @@ def context_note(data: dict[str, Any]) -> str:
     return note
 
 
+def profile_tables(run: dict[str, Any]) -> list[str]:
+    """Tables for a match_my_cv or skill_gap_for run in a chat turn."""
+    parts = []
+    if run.get("notice"):
+        parts.append(f"_{run['notice']}_")
+    if run.get("matches"):
+        rows = [
+            {
+                "#": rank,
+                "job": job["job_id"],
+                "độ hợp": round(job["final_score"], 2),
+                "title": job["title"],
+                "location": job.get("location"),
+                "khớp": ", ".join(job["matched_skills"][:6]),
+                "thiếu (bắt buộc)": ", ".join(job["missing_required_skills"][:6]),
+            }
+            for rank, job in enumerate(run["matches"], 1)
+        ]
+        parts.append("**Job hợp với hồ sơ của bạn**\n\n" + table(rows))
+    if run.get("gaps"):
+        rows = [
+            {
+                "job": gap["job_id"],
+                "title": gap["title"],
+                "đã có": ", ".join(gap["matched_skills"][:6]),
+                "thiếu (bắt buộc)": ", ".join(gap["missing_required_skills"][:6]),
+                "thiếu (ưu tiên)": ", ".join(gap["missing_preferred_skills"][:6]),
+            }
+            for gap in run["gaps"]
+        ]
+        parts.append("**Skill gap**\n\n" + table(rows))
+    return parts
+
+
+def profile_saved(data: dict[str, Any], file_name: str) -> str:
+    """The outcome of saving a CV as the user's profile."""
+    skills = data.get("recognized_skills") or []
+    if not data.get("saved"):
+        return (
+            f"**CV:** `{file_name}` chưa được lưu: chỉ nhận ra {len(skills)} skill mà các job "
+            "trên nền tảng yêu cầu (hệ thống hiện chỉ có job IT)."
+        )
+    profile = data["profile"]
+    lines = [
+        f"**Đã lưu hồ sơ từ** `{file_name}` · {len(skills)} skill",
+        " ".join(f"`{skill}`" for skill in skills),
+    ]
+    if profile.get("years_experience") is not None:
+        lines.append(f"Kinh nghiệm: {profile['years_experience']} năm")
+    if profile.get("desired_roles"):
+        lines.append("Muốn làm: " + ", ".join(profile["desired_roles"]))
+    if profile.get("locations"):
+        lines.append("Nơi làm: " + ", ".join(profile["locations"]))
+    lines.append(
+        '_Lần sau không cần gửi lại CV: cứ hỏi "job nào hợp với mình". Gõ "xoá hồ sơ" để xoá._'
+    )
+    return "\n\n".join(lines)
+
+
 def chat_answer(data: dict[str, Any]) -> str:
     """The chat model's reply, its warnings, then the data it was based on."""
     parts = [data.get("answer") or "Không có câu trả lời."]
@@ -100,62 +159,11 @@ def chat_answer(data: dict[str, Any]) -> str:
         if tables and len(runs) > 1:
             parts.append(f"---\n_Tra cứu: {run['question']}_")
         parts += tables
+    for run in data.get("profile_runs") or []:
+        parts += profile_tables(run)
     if note := context_note(data):
         parts.append(f"_📊 {note}_")
     return "\n\n".join(parts)
-
-
-def cv_match(data: dict[str, Any], file_name: str) -> str:
-    skills = [item["skill"] for item in data.get("recognized_skills", [])]
-    parts = [
-        f"**CV:** `{file_name}` · nhận diện **{len(skills)}** skill",
-        " ".join(f"`{skill}`" for skill in skills) or "—",
-    ]
-    if data.get("unrecognized_skills"):
-        parts.append(
-            "_Skill chưa có job nào yêu cầu:_ " + ", ".join(data["unrecognized_skills"][:15])
-        )
-    jobs = data.get("jobs", [])
-    if data.get("notice"):
-        parts.append(
-            "Chưa có job phù hợp với CV này: CV có quá ít skill mà các job trên nền tảng yêu "
-            "cầu (hệ thống hiện chỉ có job IT)."
-        )
-        return "\n\n".join(parts)
-    if not jobs:
-        parts.append("Không tìm thấy job phù hợp.")
-        return "\n\n".join(parts)
-    parts.append(
-        table(
-            [
-                {
-                    "#": rank,
-                    "final": round(job["final_score"], 3),
-                    "semantic": round(job["semantic_score"], 3),
-                    "skill": round(job["fit_score"], 2),
-                    "title": job["title"],
-                    "location": job.get("location"),
-                    "khớp": ", ".join(job["matched_skills"][:6]),
-                    "thiếu (bắt buộc)": ", ".join(job["missing_required_skills"][:6]),
-                }
-                for rank, job in enumerate(jobs, 1)
-            ]
-        )
-    )
-    parts.append("_final = 0.6 × semantic + 0.4 × skill (độ phủ skill bắt buộc/ưu tiên)._")
-    return "\n\n".join(parts)
-
-
-def skill_gap(data: dict[str, Any], file_name: str) -> str:
-    missing = data.get("missing_required_skills", [])
-    header = f"**Skill gap** của `{file_name}` so với {len(data.get('jobs', []))} job"
-    if not missing:
-        return header + "\n\nKhông thiếu skill bắt buộc nào trong các job đã chọn."
-    return (
-        header
-        + "\n\nSkill **bắt buộc** còn thiếu (tỉ lệ job yêu cầu):\n\n"
-        + table([{"skill": s["skill"], "thiếu ở": f"{s['frequency']:.0%}"} for s in missing])
-    )
 
 
 def admin_stats(data: dict[str, Any]) -> str:

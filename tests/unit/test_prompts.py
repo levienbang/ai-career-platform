@@ -8,10 +8,11 @@ from app.prompts import PROMPTS_DIR, load_prompt
 NAMES = sorted(path.name for path in PROMPTS_DIR.glob("*.md"))
 
 
-def test_all_seven_prompts_are_present() -> None:
+def test_all_prompts_are_present() -> None:
     assert NAMES == [
         "chat_system.md",
         "cv_extract.md",
+        "cv_ocr.md",
         "job_extract.md",
         "rerank.md",
         "router.md",

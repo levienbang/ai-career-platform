@@ -1,6 +1,5 @@
 import html
 import re
-from collections.abc import Sequence
 from io import BytesIO
 from typing import Protocol
 
@@ -55,51 +54,86 @@ class DoclingPDFTextLoader:
         return text
 
 
-def _reading_order(observations: Sequence[tuple[str, float, Sequence[float]]]) -> list[str]:
-    """Vision boxes are normalized (x, y, w, h) with y from the bottom: top lines first."""
-    ordered = sorted(observations, key=lambda item: (-round(item[2][1], 2), item[2][0]))
-    return [text.strip() for text, _confidence, _box in ordered if text.strip()]
+class _untraced:
+    def __enter__(self):
+        return None
+
+    def __exit__(self, *exc) -> bool:
+        return False
 
 
-class MacOCRPDFTextLoader:
-    """OCR each rendered page with Apple Vision (ocrmac); macOS only, no model download."""
+class GeminiOCRPDFTextLoader:
+    """Transcribe a scanned PDF with a Gemini vision model (one request, whole PDF).
+
+    Used only when the PDF has no text layer. It returns plain text, so CV extraction and
+    its evidence check (every skill quoted from this text) stay the same as for a normal
+    PDF. The scanned CV is sent to Google; ``client`` injects a fake in tests.
+    """
 
     def __init__(
-        self, *, languages: Sequence[str] = ("vi-VT", "en-US"), render_scale: float = 2.0
+        self, api_key: str, model: str, *, timeout_seconds: float, client=None, settings=None
     ) -> None:
-        self.languages = list(languages)
-        self.render_scale = render_scale
+        self.model = model
+        self.timeout_ms = int(timeout_seconds * 1000)
+        self._client = client
+        self._api_key = api_key
+        self._settings = settings  # for tracing: model, tokens and latency only
 
-    def load(self, content: bytes, *, max_pages: int) -> str:
-        try:
-            import pypdfium2
-            from ocrmac.ocrmac import OCR
-        except ImportError as error:
-            raise PDFParserUnavailableError(
-                "Scanned-PDF OCR needs macOS and the optional extra: uv sync --extra ocr"
-            ) from error
+    def _page_count(self, content: bytes) -> int:
+        import pypdfium2
 
         try:
             document = pypdfium2.PdfDocument(content)
         except Exception as error:
             raise CVPDFError("PDF is invalid or unreadable") from error
         try:
-            if len(document) > max_pages:
-                raise CVPDFError("PDF exceeds the page limit")
-            pages = []
-            for page in document:
-                image = page.render(scale=self.render_scale).to_pil()
-                observations = OCR(
-                    image, recognition_level="accurate", language_preference=self.languages
-                ).recognize()
-                pages.append("\n".join(_reading_order(observations)))
-        except CVPDFError:
-            raise
-        except Exception as error:
-            raise CVPDFError("OCR failed on the PDF") from error
+            return len(document)
         finally:
             document.close()
-        text = "\n\n".join(page for page in pages if page).strip()
+
+    def load(self, content: bytes, *, max_pages: int) -> str:
+        if self._page_count(content) > max_pages:
+            raise CVPDFError("PDF exceeds the page limit")
+        from google.genai import types
+
+        from app.prompts import load_prompt
+        from app.tracing import GenerationTrace, traced_generation
+
+        client = self._client
+        if client is None:
+            from google import genai
+
+            client = genai.Client(
+                api_key=self._api_key, http_options=types.HttpOptions(timeout=self.timeout_ms)
+            )
+        tracing = (
+            traced_generation(self._settings, "cv_ocr", self.model)
+            if self._settings is not None
+            else _untraced()
+        )
+        try:
+            with tracing as trace:
+                response = client.models.generate_content(
+                    model=self.model,
+                    contents=[
+                        types.Part.from_bytes(data=content, mime_type="application/pdf"),
+                        load_prompt("cv_ocr.md"),
+                    ],
+                    config=types.GenerateContentConfig(
+                        thinking_config=types.ThinkingConfig(thinking_level="low")
+                    ),
+                )
+                usage = getattr(response, "usage_metadata", None)
+                if usage is not None and isinstance(trace, GenerationTrace):
+                    # Thinking tokens are billed as output.
+                    trace.usage(
+                        input=usage.prompt_token_count,
+                        output=(usage.candidates_token_count or 0)
+                        + (usage.thoughts_token_count or 0),
+                    )
+            text = (response.text or "").strip()
+        except Exception as error:
+            raise CVPDFError(f"OCR failed on the PDF ({type(error).__name__})") from error
         if not text:
             raise EmptyPDFTextError("PDF has no extractable text, even after OCR")
         return text
@@ -121,14 +155,23 @@ class OCRFallbackPDFTextLoader:
             try:
                 return self.ocr.load(content, max_pages=max_pages)
             except PDFParserUnavailableError as error:
-                # Off macOS or without the extra: keep the original, clearer error.
                 raise EmptyPDFTextError("PDF has no extractable text") from error
 
 
-def build_cv_pdf_loader(*, ocr_enabled: bool) -> PDFTextLoader:
-    return OCRFallbackPDFTextLoader(
-        DoclingPDFTextLoader(), MacOCRPDFTextLoader() if ocr_enabled else None
+def build_cv_pdf_loader(settings) -> PDFTextLoader:
+    """Docling for the text layer; Gemini OCR for a scanned PDF when enabled and keyed."""
+    key = settings.embedding_api_key.get_secret_value() if settings.embedding_api_key else ""
+    ocr = (
+        GeminiOCRPDFTextLoader(
+            key,
+            settings.cv_ocr_model,
+            timeout_seconds=settings.cv_timeout_seconds,
+            settings=settings,
+        )
+        if settings.cv_ocr_enabled and key
+        else None
     )
+    return OCRFallbackPDFTextLoader(DoclingPDFTextLoader(), ocr)
 
 
 def validate_cv_pdf(content: bytes, *, filename: str, content_type: str, max_bytes: int) -> None:

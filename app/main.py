@@ -10,8 +10,8 @@ from sqlalchemy.orm import Session
 
 from app.api.admin import router as admin_router
 from app.api.agent import router as agent_router
-from app.api.cv import router as cv_router
 from app.api.jobs import router as jobs_router
+from app.api.profile import router as profile_router
 from app.api.search import router as search_router
 from app.config import Settings, get_settings
 from app.db.session import get_db
@@ -35,7 +35,7 @@ app = FastAPI(title="AI Career Intelligence Platform", version="0.1.0", lifespan
 app.include_router(jobs_router)
 app.include_router(search_router)
 app.include_router(agent_router)
-app.include_router(cv_router)
+app.include_router(profile_router)
 app.include_router(admin_router)
 
 

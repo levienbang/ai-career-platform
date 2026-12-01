@@ -17,7 +17,6 @@ docker compose exec api python -m scripts.load_demo_jobs
 docker compose exec api python -m scripts.index_jobs
 curl http://localhost:8000/health
 curl http://localhost:8000/ready
-curl http://localhost:8000/jobs
 ```
 
 Swagger UI is available at <http://localhost:8000/docs>.
@@ -34,7 +33,7 @@ exposing the API or demo on the Internet.
 | Variable | Default | Effect |
 |---|---|---|
 | `ADMIN_API_KEY` | empty | When set, `POST /jobs/import` and `POST /search/index` require header `X-API-Key` (401 otherwise). Crawl sends it from `AI_PLATFORM_API_KEY`. |
-| `PUBLIC_RATE_LIMIT_PER_MINUTE` | 0 | Per-client limit for routes that spend DeepSeek or embedding calls: `/agent/query`, `/analytics/query`, `/cv/upload`, `/cv/match`, `/search/semantic`, `/search/hybrid`, `/search/reranked` (429 + `Retry-After`). |
+| `PUBLIC_RATE_LIMIT_PER_MINUTE` | 0 | Per-client limit for routes that spend DeepSeek or embedding calls: `/agent/chat` and `/profile/cv` (429 + `Retry-After`). |
 | `PUBLIC_DAILY_LIMIT` | 0 | Shared daily cap across all clients for the same routes. |
 | `CHAT_PASSWORD` (chat) | `admin` | Login for the Chainlit chat (one account, also the admin). Refused in production. |
 
@@ -152,7 +151,7 @@ python -m job_pipeline deliver --source vietjobs --endpoint http://localhost:800
 
 # LLM repository
 uv run python scripts/index_jobs.py
-curl -F 'file=@cv.pdf' -F 'limit=10' http://localhost:8000/cv/match
+curl -F 'file=@cv.pdf' -F 'user_id=me' http://localhost:8000/profile/cv   # then ask the chat
 ```
 
 `company` can be null. Skills with `origin=extracted` came from job text;
@@ -167,15 +166,10 @@ document no longer includes minimum experience.
 
 ## CV skill gap
 
-Set `DEEPSEEK_API_KEY` in `.env` for CV structured extraction. Seed jobs
-and taxonomy first. In Swagger UI, call `POST /cv/upload`
-with one PDF and one or more `job_ids` form fields. For example:
-
-```bash
-curl -X POST http://localhost:8000/cv/upload \
-  -F 'file=@/path/to/cv.pdf;type=application/pdf' \
-  -F 'job_ids=1' -F 'job_ids=2'
-```
+Set `DEEPSEEK_API_KEY` in `.env` for CV structured extraction. Seed jobs and taxonomy
+first. A CV is uploaded once as the user's saved profile (see "Saved profile (CV memory)");
+the chat's `skill_gap_for` tool then compares it with the jobs the user names, and the
+gap logic (`app/cv/gap.py`) is the same one the seed evaluation scores.
 
 The PDF is limited by `MAX_CV_BYTES` and `MAX_CV_PAGES`. A skill counts only when
 the extractor supplies a quote found in the PDF text and that quote names the
@@ -183,10 +177,12 @@ canonical skill or an existing alias. Unknown skills are reported separately.
 Each job's score is `0.8 × required coverage + 0.2 × preferred coverage`;
 weights are renormalized if one group has no requirements. A job with no skill
 requirements scores zero. Market frequency is the share of selected jobs missing
-that skill. The response is immediate; CV text and profile data are not stored.
+that skill. The CV text is never stored; the saved profile keeps only the extracted facts.
 
-This approach can miss scanned PDFs and skills expressed without a configured
-alias. Evidence checking blocks invented skills but cannot prove that a skill
+A scanned PDF (no text layer) is transcribed by Gemini (`CV_OCR_MODEL`, 1 request) before
+extraction. On a rendered Vietnamese CV both `gemini-3.5-flash` and the default
+`gemini-3.5-flash-lite` read all 9 skills, the years, role and city; the whole upload took
+33 s with flash and 6.5 s with flash-lite (OCR 636 input + 73 output tokens, $0.0004). Skills expressed without a configured alias can still be missed. Evidence checking blocks invented skills but cannot prove that a skill
 was used proficiently.
 
 ## Job ingestion
@@ -237,7 +233,7 @@ The chat UI calls `/agent/chat` with the message and the last turns as text
 `lookups` lists the questions an assistant turn sent to the tool). A chat
 model (`app/graph/chatbot.py`, a small LangGraph loop) either answers directly
 (greetings, what the assistant can do) or calls one tool, `query_job_data`, which runs
-the agent above (`/agent/query`: router → SQL / search) on a standalone question it
+the agent above (router → SQL / search) on a standalone question it
 writes itself. It then replies from that result. The response carries `answer`,
 `tool_runs` (each a full agent result, rendered as tables under the reply),
 `warnings`, `llm_calls`, and the context meter: `context_tokens` (prompt tokens of the
@@ -283,6 +279,32 @@ The model imitates the pattern in its context: earlier answers that look like pl
 teach it to answer follow-ups from memory, while real tool calls teach it to look up.
 Median decision latency is 0.9 s, p95 2.1 s.
 
+### Saved profile (CV memory)
+
+Attaching a CV in the chat saves it as the signed-in user's profile (`POST /profile/cv`):
+the CV is extracted, its skills are checked against the CV text and the job taxonomy, and
+a CV under `CV_MATCH_MIN_SKILLS` taxonomy skills is not saved. Table `user_profiles` keeps
+only the extracted facts: skills with their evidence, years of experience, desired roles
+and cities (empty when the CV does not state them), a short summary. The PDF, the CV text,
+names and contact details are not stored. Uploading again replaces the profile; typing
+"hồ sơ" shows it and "xoá hồ sơ" deletes it (`GET` / `DELETE /profile/{user_id}`).
+
+`/agent/chat` takes the chat's `user_id`. The system prompt then gets one line describing
+the saved profile (or "no saved profile yet"), and the chat model has two more tools:
+
+| Tool | What it does |
+|---|---|
+| `match_my_cv(location?, since_days?, limit?)` | jobs scored like CV match (semantic similarity and skill coverage); a city ("HCM", "Sài Gòn", "Hà Nội") or jobs added in the last N days (`ingested_at`) filters them |
+| `skill_gap_for(job_ids)` | matched and missing skills of the profile for those jobs |
+
+Earlier profile tool calls are replayed in the history like lookups (`ChatTurn.calls`), and
+job IDs from their results count as grounded. With `CHAT_SERVICE_KEY` set (and the same
+value as `CAREER_SERVICE_KEY` in the chat app), the profile routes and a chat request that
+names a user need the `X-Service-Key` header, so only the chat app can act for a user.
+Chat evaluation: 22 cases, 6 of them on the profile (which tool, `since_days=1` for
+"today", the city argument, `skill_gap_for` with the job ID, data questions still going to
+`query_job_data`, no profile -> ask for a CV): 22/22 with Qwen3 235B.
+
 ### "No matching job" gates
 
 The platform lists IT jobs only, so without a gate a chef query or a nurse CV still gets
@@ -309,6 +331,12 @@ named `chat_turn`; the agent graph it calls appears inside it. Only the graphs g
 callback: CV extraction and job import are never traced, so CV text is not sent. Traces are
 batched in the background and flushed when the API stops. `LANGFUSE_HOST` defaults to the
 EU region; a US project uses `https://us.cloud.langfuse.com`.
+
+Gemini calls are traced too, through `traced_generation` (a Langfuse generation made by
+hand, since LangChain callbacks do not see them): `cv_ocr` with token usage and cost, and
+`embed_query` / `embed_documents` with call count and characters (LangChain returns no
+embedding token counts). These record model, usage, latency and error type only, never the
+input or output, so neither a CV nor a query is sent. `embed_query` nests in the chat turn.
 
 Needs `langfuse>=5.2`: Langfuse Cloud removed its v3 APIs on 2026-11-16 and silently drops
 spans from the 3.x SDK (the export still answers 200). Read data back with
@@ -490,25 +518,8 @@ briefly out of sync until this explicit step runs.
 Reindex once after upgrading from Milestone 3 because the Qdrant payload now includes
 the complete search document needed by the reranker.
 
-Search examples:
-
-```bash
-curl -X POST http://localhost:8000/search/keyword \
-  -H 'Content-Type: application/json' \
-  -d '{"query":"computer vision internship", "limit":5}'
-
-curl -X POST http://localhost:8000/search/semantic \
-  -H 'Content-Type: application/json' \
-  -d '{"query":"work with images as an intern", "limit":5}'
-
-curl -X POST http://localhost:8000/search/hybrid \
-  -H 'Content-Type: application/json' \
-  -d '{"query":"computer vision internship for fresher", "limit":5}'
-
-curl -X POST http://localhost:8000/search/reranked \
-  -H 'Content-Type: application/json' \
-  -d '{"query":"computer vision internship for fresher", "limit":5}'
-```
+The API serves search only through the chat (`/agent/chat` -> `query_job_data`); the
+retrieval services below are exercised directly by the evaluation scripts and tests.
 
 Keyword search is an in-process BM25 baseline rebuilt from the current PostgreSQL
 rows for each request. It is deterministic and needs no external model, but exact
@@ -536,8 +547,8 @@ duplicate IDs), `RERANKER_FALLBACK` decides what happens:
 | `hybrid` | Keep hybrid order |
 | `none` | Return HTTP 503 (the old strict behaviour) |
 
-The response never passes a fallback off as the configured reranker: `/search/reranked`
-and the agent's `search_result` carry `reranker` (`llm`, `cross_encoder` or `none` for
+The response never passes a fallback off as the configured reranker: the agent's
+`search_result` carries `reranker` (`llm`, `cross_encoder` or `none` for
 hybrid order) and `reranker_fallback`. The local model is loaded on the first fallback
 (about 15 s on an M1), not at startup, because fallbacks are rare. Configuration errors
 such as a missing `DEEPSEEK_API_KEY` still return 503 so a broken deployment is visible.
@@ -591,17 +602,7 @@ The graph routes each question to SQL, search, or both. Its final answer is rend
 only from structured tool output; a failed or empty tool produces an explicit
 fallback instead of an inferred answer.
 
-Try the independent SQL Tool and the graph:
-
-```bash
-curl -X POST http://localhost:8000/analytics/query \
-  -H 'Content-Type: application/json' \
-  -d '{"question":"Có bao nhiêu job yêu cầu Docker?"}'
-
-curl -X POST http://localhost:8000/agent/query \
-  -H 'Content-Type: application/json' \
-  -d '{"question":"Tìm internship AI dùng Docker"}'
-```
+Ask through the chat (`POST /agent/chat`) to run the graph.
 
 Run the fixed 12-question, pre-labelled agent evaluation with live PostgreSQL,
 Qdrant, embedding, reranking, and agent provider configuration:
@@ -660,15 +661,6 @@ missing key or client setup failure leaves the graph usable. Tests verify a loca
 callback receives a complete run. A remote LangSmith trace requires a valid key
 and network access.
 
-Run the integration path with PostgreSQL and Qdrant running:
-
-```bash
-docker compose exec -e RUN_DOCKER_E2E=1 api pytest -q tests/integration/test_e2e_pipeline.py
-```
-
-It imports a synthetic job, indexes it in an isolated Qdrant collection, routes a
-question through a fake router and real search tool, checks the grounded answer,
-then removes only its own job and collection.
 
 ## Engineering decisions and failure analysis
 

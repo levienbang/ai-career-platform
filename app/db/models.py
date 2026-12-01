@@ -3,6 +3,7 @@ from decimal import Decimal
 from enum import StrEnum
 
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -160,3 +161,26 @@ class JobSkill(Base):
 
     job: Mapped[Job] = relationship(back_populates="skills")
     skill: Mapped[Skill] = relationship(back_populates="jobs")
+
+
+class UserProfile(Base):
+    """What a chat user's CV says, kept so a new chat can use it without a new upload.
+
+    Written only after extraction, the evidence check and the minimum-skills gate; the
+    PDF, the CV text, names and contact details are never stored.
+    """
+
+    __tablename__ = "user_profiles"
+    __table_args__ = (CheckConstraint("source IN ('cv', 'chat')", name="ck_user_profiles_source"),)
+
+    user_id: Mapped[str] = mapped_column(String(255), primary_key=True)
+    # Taxonomy skills recognised in the CV: [{"skill_id", "skill", "evidence"}].
+    skills: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    years_experience: Mapped[int | None] = mapped_column(Integer)
+    desired_roles: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    locations: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    summary: Mapped[str | None] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(String(10), nullable=False, default="cv")
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )

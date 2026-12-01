@@ -103,11 +103,16 @@ class Settings(BaseSettings):
     search_min_relevance: float = Field(default=0.3, ge=0, le=1)
     # Public deployment guards; unset/0 keeps local development open.
     admin_api_key: str | None = None
+    # Shared by the chat app and the API: required on routes that read or write a user's
+    # saved profile, and on /agent/chat when it names a user. Unset in local development.
+    chat_service_key: str | None = None
     public_rate_limit_per_minute: int = Field(default=0, ge=0, le=1000)
     public_daily_limit: int = Field(default=0, ge=0, le=100_000)
     cv_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
-    # OCR scanned CVs (empty text layer) with Apple Vision; needs macOS + `--extra ocr`.
+    # OCR scanned CVs (no text layer) with a Gemini vision model, using EMBEDDING_API_KEY.
+    # The scanned PDF is sent to Google; set false to refuse scanned CVs instead.
     cv_ocr_enabled: bool = True
+    cv_ocr_model: str = "gemini-3.5-flash-lite"
     langsmith_tracing: bool = False
     langsmith_api_key: SecretStr | None = None
     langsmith_project: str = "ai-career-platform"

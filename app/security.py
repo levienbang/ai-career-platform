@@ -33,6 +33,22 @@ def require_admin_key(
         )
 
 
+def require_service_key(
+    settings: Annotated[Settings, Depends(get_settings)],
+    x_service_key: Annotated[str | None, Header()] = None,
+) -> None:
+    """Protect a user's saved profile: only the chat app, holding CHAT_SERVICE_KEY, may
+    say which user it acts for."""
+    expected = settings.chat_service_key
+    if not expected:
+        return
+    if x_service_key is None or not hmac.compare_digest(x_service_key, expected):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing or invalid X-Service-Key",
+        )
+
+
 class PaidCallLimiter:
     """In-memory sliding minute window per client plus one shared daily cap.
 
@@ -104,4 +120,5 @@ def limit_paid_calls(
 
 
 AdminKey = Depends(require_admin_key)
+ServiceKey = Depends(require_service_key)
 PaidCallLimit = Depends(limit_paid_calls)

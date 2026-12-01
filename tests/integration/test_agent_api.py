@@ -1,4 +1,4 @@
-from app.api.agent import get_career_agent, get_chatbot, get_sql_analytics_tool
+from app.api.agent import get_chatbot
 from app.graph.builder import AgentRunResult
 from app.graph.chatbot import ChatRunResult
 from app.tools.sql_tool import SQLToolResult, SQLValidationError
@@ -30,49 +30,14 @@ class FakeAgent:
         )
 
 
-def test_analytics_api_returns_structured_sql_result(client) -> None:
-    client.app.dependency_overrides[get_sql_analytics_tool] = lambda: FakeSQLTool()
-
-    response = client.post("/analytics/query", json={"question": "Có bao nhiêu job?"})
-
-    assert response.status_code == 200
-    assert response.json()["result"]["rows"] == [[4]]
-
-
-def test_analytics_api_rejects_unsafe_generated_sql(client) -> None:
-    client.app.dependency_overrides[get_sql_analytics_tool] = lambda: UnsafeSQLTool()
-
-    response = client.post("/analytics/query", json={"question": "delete everything"})
-
-    assert response.status_code == 422
-    assert "Only SELECT" in response.json()["detail"]
-
-
-def test_agent_api_returns_graph_result(client) -> None:
-    client.app.dependency_overrides[get_career_agent] = lambda: FakeAgent()
-
-    response = client.post("/agent/query", json={"question": "Có bao nhiêu job?"})
-
-    assert response.status_code == 200
-    assert response.json()["route"] == "sql"
-    assert response.json()["sql_result"]["rows"] == [[4]]
-
-
-def test_agent_api_validates_empty_question(client) -> None:
-    client.app.dependency_overrides[get_career_agent] = lambda: FakeAgent()
-
-    response = client.post("/agent/query", json={"question": ""})
-
-    assert response.status_code == 422
-
-
 class FakeChatbot:
     def __init__(self, error: Exception | None = None) -> None:
         self.error = error
         self.calls: list = []
 
-    def invoke(self, message, history):
+    def invoke(self, message, history, profile=None):
         self.calls.append((message, [turn.role for turn in history]))
+        self.profile = profile
         if self.error:
             raise self.error
         run = FakeAgent().invoke("Có bao nhiêu job?")

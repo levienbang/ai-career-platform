@@ -40,9 +40,6 @@ dev = [
 rerank = [
     "sentence-transformers>=5,<6",
 ]
-ocr = [
-    "ocrmac>=1.0,<2 ; sys_platform == 'darwin'",
-]
 
 [tool.setuptools.packages.find]
 include = ["app*"]

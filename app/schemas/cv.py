@@ -12,6 +12,16 @@ class CVExtraction(BaseModel):
     education: list[str] = Field(default_factory=list)
     projects: list[str] = Field(default_factory=list)
     skills: list[CVSkillClaim] = Field(default_factory=list)
+    # Only when the CV states them; empty or null otherwise (never inferred).
+    years_experience: int | None = Field(
+        default=None, ge=0, le=60, description="Total years of work experience the CV states"
+    )
+    desired_roles: list[str] = Field(
+        default_factory=list, max_length=5, description="Roles the CV says the person wants"
+    )
+    locations: list[str] = Field(
+        default_factory=list, max_length=5, description="Cities the CV says the person wants"
+    )
 
 
 class RecognizedSkill(BaseModel):
@@ -55,10 +65,3 @@ class CVGapReport(CVSkillsReport):
     # Most frequently missing first: what to learn next across the chosen jobs.
     missing_required_skills: list[GapSkill]
     missing_preferred_skills: list[GapSkill]
-
-
-class CVMatchReport(CVSkillsReport):
-    query: str
-    jobs: list[CVMatchedJob]
-    # Set, with no jobs, when the CV has too few skills from the job taxonomy to match.
-    notice: str | None = None

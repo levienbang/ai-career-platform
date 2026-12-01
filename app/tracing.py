@@ -6,6 +6,8 @@ extraction and job import run without them, so CV text never leaves for a tracer
 
 import logging
 import os
+from collections.abc import Iterator
+from contextlib import contextmanager
 from functools import cache
 
 from langchain_core.callbacks import BaseCallbackHandler
@@ -80,3 +82,50 @@ def flush_tracing(settings: Settings) -> None:
         ).flush()
     except Exception as error:
         logger.warning("Langfuse flush failed (%s)", type(error).__name__)
+
+
+class GenerationTrace:
+    """What a traced call may record: token counts and metadata, never its input or output."""
+
+    def __init__(self, observation=None) -> None:
+        self._observation = observation
+
+    def usage(self, **counts: int | None) -> None:
+        details = {key: int(value) for key, value in counts.items() if value}
+        if self._observation is not None and details:
+            try:
+                self._observation.update(usage_details=details)
+            except Exception as error:
+                logger.warning("Langfuse usage update failed (%s)", type(error).__name__)
+
+
+@contextmanager
+def traced_generation(
+    settings: Settings, name: str, model: str, **metadata: object
+) -> Iterator[GenerationTrace]:
+    """A Langfuse generation for a model call LangChain callbacks do not see (the Gemini SDK,
+    embeddings): name, model, latency, token usage, error type. Input and output are never
+    sent, so a CV or a query does not leave for the tracer. A no-op without Langfuse keys;
+    inside a traced chat turn it nests under it."""
+    if not langfuse_enabled(settings):
+        yield GenerationTrace()
+        return
+    try:
+        client = _langfuse_client(
+            settings.langfuse_public_key,
+            settings.langfuse_secret_key.get_secret_value(),
+            settings.langfuse_host,
+        )
+        observation = client.start_as_current_observation(
+            name=name, as_type="generation", model=model, metadata=metadata or None
+        )
+    except Exception as error:  # tracing must never break a request
+        logger.warning("Langfuse generation disabled (%s)", type(error).__name__)
+        yield GenerationTrace()
+        return
+    with observation as generation:
+        try:
+            yield GenerationTrace(generation)
+        except Exception as error:
+            generation.update(level="ERROR", status_message=type(error).__name__)
+            raise

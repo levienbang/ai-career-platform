@@ -1,9 +1,14 @@
 """The chat layer's two own decisions, on chat_cases.json, with no LLM judge.
 
-1. Tool or not: greetings, thanks, capability and off-topic messages must not call
-   query_job_data; data questions must.
-2. Standalone rewrite: the tool question must carry what the follow-up refers to
-   ("còn ở HCM thì sao?" -> AI + Hồ Chí Minh), checked by keyword groups.
+1. Which tool, if any: greetings, thanks, capability and off-topic messages call none;
+   data questions call query_job_data; "jobs that fit me" calls match_my_cv and "what do
+   I lack for job 12" skill_gap_for (cases with a saved-profile line).
+2. Arguments: the query_job_data question must carry what the follow-up refers to
+   ("còn ở HCM thì sao?" -> AI + Hồ Chí Minh), checked by keyword groups; profile tool
+   arguments are checked against ``expect_args``.
+
+The system prompt is built as in a real turn: a signed-in user, with the case's saved
+profile line (``profile``) or "no saved profile yet".
 
 Only the chatbot's first model step runs (CHAT_PROVIDER, Qwen by default), including
 its retry when a reply states numbers before any lookup: one or two chat calls per case
@@ -22,6 +27,8 @@ from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from app.config import Settings
 from app.graph.chatbot import SYSTEM_PROMPT, CareerChatbot, ChatTurn, history_messages
 from evaluation.metrics import percentile
+
+NO_PROFILE = "The user has no saved profile yet."
 
 CASES_FILE = Path(__file__).with_name("chat_cases.json")
 RESULTS_FILE = Path(__file__).with_name("chat_results.json")
@@ -47,15 +54,43 @@ def rewrite_problems(question: str, case: dict) -> list[str]:
     return problems
 
 
+def _calls(reply: BaseMessage | None) -> list[dict]:
+    return list(getattr(reply, "tool_calls", None) or [])
+
+
 def _tool_questions(reply: BaseMessage | None) -> list[str]:
-    calls = getattr(reply, "tool_calls", None) or []
-    return [str(call.get("args", {}).get("question", "")) for call in calls]
+    return [
+        str(call.get("args", {}).get("question", ""))
+        for call in _calls(reply)
+        if call.get("name") == "query_job_data"
+    ]
+
+
+def expected_tools(case: dict) -> list[str | None]:
+    """Acceptable first tool names; None stands for answering without a tool."""
+    if "accept_tools" in case:
+        return case["accept_tools"]
+    return [case.get("expect_tool_name", "query_job_data" if case["expect_tool"] else None)]
+
+
+def arg_problems(args: dict, case: dict) -> list[str]:
+    """``expect_args``: a list of words means one of them (accent-insensitive), else equality."""
+    problems = []
+    for name, expected in case.get("expect_args", {}).items():
+        value = args.get(name)
+        if isinstance(expected, list) and all(isinstance(word, str) for word in expected):
+            if not any(plain(word) in plain(str(value or "")) for word in expected):
+                problems.append(f"{name}={value!r}")
+        elif value != expected:
+            problems.append(f"{name}={value!r}")
+    return problems
 
 
 def score_case(chatbot: CareerChatbot, case: dict) -> dict[str, object]:
     history = [ChatTurn.model_validate(turn) for turn in case.get("history", [])]
     earlier, _ = history_messages(history)
-    messages = [SystemMessage(SYSTEM_PROMPT), *earlier, HumanMessage(case["message"])]
+    system = SYSTEM_PROMPT + "\n\n" + case.get("profile", NO_PROFILE)
+    messages = [SystemMessage(system), *earlier, HumanMessage(case["message"])]
     started = perf_counter()
     reply: BaseMessage | None = None
     received: list[BaseMessage] = []
@@ -66,25 +101,34 @@ def score_case(chatbot: CareerChatbot, case: dict) -> dict[str, object]:
         error = type(exc).__name__
     latency_ms = round((perf_counter() - started) * 1000)
     questions = _tool_questions(reply)
-    tool_correct = error is None and bool(questions) == case["expect_tool"]
-    first_called = bool(_tool_questions(received[0])) if received else False
-    problems = [problem for question in questions for problem in rewrite_problems(question, case)]
-    if case["expect_tool"] and questions and not problems:
-        rewrite_correct: bool | None = True
-    elif case["expect_tool"] and questions:
-        rewrite_correct = False
+    calls = _calls(reply)
+    called = calls[0]["name"] if calls else None
+    accepted = expected_tools(case)
+    tool_correct = error is None and called in accepted
+    first_name = (
+        (_calls(received[0])[0]["name"] if _calls(received[0]) else None) if received else None
+    )
+    if called == "query_job_data":
+        problems = [p for question in questions for p in rewrite_problems(question, case)]
+    elif called:
+        problems = arg_problems(calls[0].get("args") or {}, case)
     else:
-        rewrite_correct = None  # no tool expected, or none called (already a tool miss)
+        problems = []
+    if tool_correct and called:
+        rewrite_correct: bool | None = not problems
+    else:
+        rewrite_correct = None  # no tool expected, or the wrong one (already a tool miss)
     return {
         "id": case["id"],
         "message": case["message"],
-        "expect_tool": case["expect_tool"],
-        "called_tool": bool(questions),
+        "expect_tool": accepted,
+        "called_tool": called,
         "tool_questions": questions,
-        "reply": None if questions or reply is None else reply.text[:300],
-        "first_reply": None if first_called or not received else received[0].text[:300],
+        "tool_args": calls[0].get("args") if calls and called != "query_job_data" else None,
+        "reply": None if calls or reply is None else reply.text[:300],
+        "first_reply": None if first_name or not received else received[0].text[:300],
         "retried": len(received) > 1,
-        "first_reply_tool_correct": error is None and first_called == case["expect_tool"],
+        "first_reply_tool_correct": error is None and first_name in accepted,
         "tool_correct": tool_correct,
         "rewrite_correct": rewrite_correct,
         "problems": problems,

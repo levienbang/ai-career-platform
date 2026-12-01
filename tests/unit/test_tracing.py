@@ -74,3 +74,69 @@ def test_langfuse_is_on_with_both_keys():
         _env_file=None, langfuse_public_key="pk-lf-x", langfuse_secret_key=SecretStr("sk-lf-x")
     )
     assert langfuse_enabled(settings)
+
+
+class FakeObservation:
+    def __init__(self):
+        self.updates: list[dict] = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def update(self, **fields):
+        self.updates.append(fields)
+
+
+def _traced(monkeypatch):
+    from app import tracing
+
+    started: list[dict] = []
+    observation = FakeObservation()
+
+    class Client:
+        def start_as_current_observation(self, **fields):
+            started.append(fields)
+            return observation
+
+    monkeypatch.setattr(tracing, "_langfuse_client", lambda *args: Client())
+    settings = Settings(
+        _env_file=None, langfuse_public_key="pk-lf-x", langfuse_secret_key=SecretStr("sk-lf-x")
+    )
+    return settings, started, observation
+
+
+def test_traced_generation_sends_model_and_usage_but_never_content(monkeypatch):
+    from app.tracing import traced_generation
+
+    settings, started, observation = _traced(monkeypatch)
+
+    with traced_generation(settings, "cv_ocr", "gemini-x", pages=1) as trace:
+        trace.usage(input=1200, output=300, unused=None)
+
+    assert started == [
+        {"name": "cv_ocr", "as_type": "generation", "model": "gemini-x", "metadata": {"pages": 1}}
+    ]
+    assert observation.updates == [{"usage_details": {"input": 1200, "output": 300}}]
+
+
+def test_traced_generation_records_the_error_type_and_reraises(monkeypatch):
+    import pytest
+
+    from app.tracing import traced_generation
+
+    settings, _, observation = _traced(monkeypatch)
+
+    with pytest.raises(TimeoutError), traced_generation(settings, "embed_query", "m"):
+        raise TimeoutError
+
+    assert observation.updates == [{"level": "ERROR", "status_message": "TimeoutError"}]
+
+
+def test_traced_generation_is_a_no_op_without_keys():
+    from app.tracing import traced_generation
+
+    with traced_generation(Settings(_env_file=None), "embed_query", "m") as trace:
+        trace.usage(input=5)  # nothing to send to

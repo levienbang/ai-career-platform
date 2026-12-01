@@ -28,10 +28,12 @@ không trộn 12 job này với dữ liệu thật từ Crawl. Xem `scripts/READ
    `search`, danh sách job xếp hạng hybrid + rerank.
 3. **Hỏi tiếp có ngữ cảnh:** gõ *"còn ở Hà Nội thì sao?"* → 5 lượt chat gần nhất được
    ghép vào câu hỏi (xem mục "Query đã gửi").
-4. **CV:** kéo một CV PDF vào khung chat → `/cv/match` trả skill nhận diện được và
-   top job với điểm final / semantic / skill.
-5. **Skill gap:** bấm "Phân tích skill gap" → `/cv/upload` liệt kê skill bắt buộc còn
-   thiếu, xếp theo tỉ lệ job yêu cầu.
+4. **CV:** kéo một CV PDF vào khung chat → `/profile/cv` lưu hồ sơ (skill nhận diện
+   được, số năm KN, vị trí, nơi làm nếu CV có ghi), rồi chat tự gọi `match_my_cv` ra
+   top job với điểm hợp và skill còn thiếu. Mở chat mới hỏi *"hôm nay có job mới nào
+   hợp em ở HCM?"* vẫn dùng được hồ sơ đó.
+5. **Skill gap:** hỏi *"em còn thiếu skill gì cho job 12?"* → tool `skill_gap_for` liệt
+   kê skill bắt buộc và ưu tiên còn thiếu.
 
 Mỗi câu hỏi agent tốn 2–3 lượt DeepSeek; mỗi CV tốn 1 lượt DeepSeek và 1 request
 embedding. Chỉ dùng CV của chính mình hoặc CV giả.

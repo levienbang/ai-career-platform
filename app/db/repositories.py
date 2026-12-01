@@ -22,19 +22,6 @@ class JobRepository:
     def __init__(self, session: Session) -> None:
         self.session = session
 
-    def list(self, *, offset: int = 0, limit: int = 20) -> list[Job]:
-        statement = (
-            select(Job)
-            .options(
-                selectinload(Job.company),
-                selectinload(Job.skills).selectinload(JobSkill.skill),
-            )
-            .order_by(Job.id)
-            .offset(offset)
-            .limit(limit)
-        )
-        return list(self.session.scalars(statement))
-
     def list_all(self) -> list[Job]:
         statement = (
             select(Job)

@@ -292,3 +292,91 @@ def test_earlier_lookups_are_replayed_as_tool_calls_without_results() -> None:
     assert "20" not in messages[2].content  # old data stays out
     assert messages[3].content == "Có 20 job."
     assert dropped == 0
+
+
+class FakeProfile:
+    def __init__(self, brief="The user has a saved profile: skills: Python."):
+        self._brief = brief
+        self.calls: list = []
+
+    def brief(self):
+        return self._brief
+
+    def match(self, *, location, since_days, limit):
+        from app.schemas.cv import CVMatchedJob
+        from app.schemas.profile import ProfileToolRun
+
+        self.calls.append(("match", location, since_days, limit))
+        job = CVMatchedJob(
+            job_id=12,
+            title="AI Engineer",
+            matched_skills=["Python"],
+            missing_required_skills=["PyTorch"],
+            missing_preferred_skills=[],
+            required_coverage=0.5,
+            preferred_coverage=None,
+            fit_score=0.5,
+            company="FPT",
+            location="hồ chí minh",
+            final_score=0.71,
+            semantic_score=0.8,
+        )
+        return ProfileToolRun(
+            tool="match_my_cv",
+            args={"location": location, "since_days": since_days, "limit": limit},
+            matches=[job],
+        )
+
+    def gaps(self, job_ids):
+        from app.schemas.profile import ProfileToolRun
+
+        self.calls.append(("gaps", job_ids))
+        return ProfileToolRun(tool="skill_gap_for", args={"job_ids": job_ids})
+
+
+def profile_call(args: dict, name: str = "match_my_cv") -> AIMessage:
+    return AIMessage(content="", tool_calls=[{"name": name, "args": args, "id": "p1"}])
+
+
+def test_profile_brief_joins_the_system_prompt_and_match_runs() -> None:
+    profile = FakeProfile()
+    model = ScriptedModel(
+        profile_call({"location": "HCM", "since_days": 1}),
+        AIMessage("Job 12 (AI Engineer) hợp nhất."),
+    )
+
+    result = chatbot(model, FakeAgent()).invoke("hôm nay có job mới nào hợp em ở HCM?", [], profile)
+
+    assert "saved profile: skills: Python" in model.inputs[0][0].content
+    assert profile.calls == [("match", "HCM", 1, 5)]
+    assert [job.job_id for job in result.profile_runs[0].matches] == [12]
+    assert result.warnings == []  # job 12 came from the profile tool
+    evidence = json.loads(model.inputs[1][-1].content)
+    assert evidence["jobs"][0]["missing_required_skills"] == ["PyTorch"]
+
+
+def test_profile_tools_without_a_user_tell_the_model() -> None:
+    model = ScriptedModel(profile_call({}), AIMessage("Bạn cần đăng nhập."))
+
+    result = chatbot(model).invoke("job nào hợp em?")
+
+    assert "No signed-in user" in model.inputs[0][0].content
+    assert "No signed-in user" in model.inputs[1][-1].content
+    assert result.profile_runs == []
+
+
+def test_earlier_profile_calls_are_replayed_without_results() -> None:
+    history = [
+        ChatTurn(role="user", content="job nào hợp em?"),
+        ChatTurn(
+            role="assistant",
+            content="Job 12 hợp nhất.",
+            calls=[{"name": "match_my_cv", "args": {"location": "HCM"}}],
+        ),
+    ]
+
+    messages, _ = history_messages(history)
+
+    assert messages[1].tool_calls[0]["name"] == "match_my_cv"
+    assert messages[1].tool_calls[0]["args"] == {"location": "HCM"}
+    assert messages[2].content.startswith("Result from an earlier turn, removed")

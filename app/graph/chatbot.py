@@ -35,6 +35,7 @@ from pydantic import BaseModel, Field
 
 from app.graph.builder import AgentRunResult
 from app.prompts import load_prompt
+from app.schemas.profile import ProfileToolRun
 
 MAX_TOOL_CALLS = 3
 CONTEXT_TOKENS = 100_000  # default budget for one chat model call (settings override)
@@ -52,6 +53,9 @@ LOOKUP_REMINDER = (
 )
 UNCHECKED_WARNING = "Câu trả lời có số liệu nhưng không tra dữ liệu ở lượt này."
 REMOVED_RESULT = "Result from an earlier turn, removed. Call the tool again for current data."
+PROFILE_TOOLS = ("match_my_cv", "skill_gap_for")
+NO_USER = "No signed-in user: profile tools are unavailable in this chat."
+PROFILE_FALLBACK = "Kết quả theo hồ sơ của bạn ở bên dưới."
 
 SYSTEM_PROMPT = load_prompt("chat_system.md")
 
@@ -64,8 +68,41 @@ class JobDataQuery(BaseModel):
     )
 
 
+class ProfileMatchQuery(BaseModel):
+    location: str | None = Field(
+        default=None, max_length=100, description="City to filter on, as the user said it"
+    )
+    since_days: int | None = Field(
+        default=None, ge=1, le=90, description="Only jobs added in the last N days (today: 1)"
+    )
+    limit: int = Field(default=5, ge=1, le=10)
+
+
+class SkillGapQuery(BaseModel):
+    job_ids: list[int] = Field(min_length=1, max_length=5, description="Job IDs to compare")
+
+
 class CareerAgentLike(Protocol):
     def invoke(self, question: str) -> AgentRunResult: ...
+
+
+class ProfileToolsLike(Protocol):
+    """The signed-in user's saved profile, for the chat's profile tools."""
+
+    def brief(self) -> str | None: ...
+
+    def match(
+        self, *, location: str | None, since_days: int | None, limit: int
+    ) -> ProfileToolRun: ...
+
+    def gaps(self, job_ids: list[int]) -> ProfileToolRun: ...
+
+
+class ToolCallRecord(BaseModel):
+    """A profile tool call an earlier assistant turn made; replayed without its result."""
+
+    name: Literal["match_my_cv", "skill_gap_for"]
+    args: dict = Field(default_factory=dict)
 
 
 class ChatTurn(BaseModel):
@@ -73,11 +110,13 @@ class ChatTurn(BaseModel):
     content: str = Field(min_length=1, max_length=TURN_CHARS)
     # Questions this (assistant) turn sent to query_job_data; replayed as tool calls.
     lookups: list[str] = Field(default_factory=list, max_length=MAX_TOOL_CALLS)
+    calls: list[ToolCallRecord] = Field(default_factory=list, max_length=MAX_TOOL_CALLS)
 
 
 class ChatRunResult(BaseModel):
     answer: str
     tool_runs: list[AgentRunResult] = Field(default_factory=list)
+    profile_runs: list[ProfileToolRun] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     llm_calls: int = 0
     # Context size of the last chat model call (prompt tokens the provider reported),
@@ -92,6 +131,7 @@ class ChatRunResult(BaseModel):
 class ChatState(TypedDict, total=False):
     messages: list[BaseMessage]
     tool_runs: list[AgentRunResult]
+    profile_runs: list[ProfileToolRun]
     tool_calls: int
     llm_calls: int
     context_tokens: int
@@ -114,6 +154,61 @@ def job_data_tool() -> StructuredTool:
         ),
         args_schema=JobDataQuery,
     )
+
+
+def _schema_tool(name: str, description: str, schema: type[BaseModel]) -> StructuredTool:
+    def run(**_: Any) -> str:
+        raise RuntimeError(f"{name} is executed by the chat graph")
+
+    return StructuredTool.from_function(run, name=name, description=description, args_schema=schema)
+
+
+def profile_tools() -> list[StructuredTool]:
+    """Schema-only tools over the signed-in user's saved profile (from an uploaded CV)."""
+    return [
+        _schema_tool(
+            "match_my_cv",
+            "Jobs that fit the user's saved profile, best first, with matched and missing "
+            "skills. Optional filters: a city, and only jobs added in the last N days.",
+            ProfileMatchQuery,
+        ),
+        _schema_tool(
+            "skill_gap_for",
+            "Skills the user's saved profile has and lacks for the given job IDs.",
+            SkillGapQuery,
+        ),
+    ]
+
+
+def profile_evidence_json(run: ProfileToolRun) -> str:
+    evidence: dict[str, Any] = {"tool": run.tool}
+    if run.notice:
+        evidence["notice"] = run.notice
+    if run.matches:
+        evidence["jobs"] = [
+            {
+                "job_id": job.job_id,
+                "title": job.title,
+                "company": job.company,
+                "location": job.location,
+                "fit": round(job.final_score, 2),
+                "matched_skills": job.matched_skills[:EVIDENCE_SKILLS],
+                "missing_required_skills": job.missing_required_skills[:EVIDENCE_SKILLS],
+            }
+            for job in run.matches
+        ]
+    if run.gaps:
+        evidence["gaps"] = [
+            {
+                "job_id": gap.job_id,
+                "title": gap.title,
+                "matched_skills": gap.matched_skills,
+                "missing_required_skills": gap.missing_required_skills,
+                "missing_preferred_skills": gap.missing_preferred_skills,
+            }
+            for gap in run.gaps
+        ]
+    return json.dumps(evidence, ensure_ascii=False, default=str)
 
 
 def evidence_json(run: AgentRunResult) -> str:
@@ -155,12 +250,13 @@ def turn_messages(turn: ChatTurn, index: int) -> list[BaseMessage]:
     content = turn.content[:TURN_CHARS]
     if turn.role == "user":
         return [HumanMessage(content)]
-    if not turn.lookups:
-        return [AIMessage(content)]
     calls = [
-        {"name": "query_job_data", "args": {"question": question[:500]}, "id": f"h{index}_{n}"}
-        for n, question in enumerate(turn.lookups)
-    ]
+        {"name": "query_job_data", "args": {"question": question[:500]}}
+        for question in turn.lookups
+    ] + [{"name": call.name, "args": call.args} for call in turn.calls]
+    if not calls:
+        return [AIMessage(content)]
+    calls = [{**call, "id": f"h{index}_{n}"} for n, call in enumerate(calls)]
     removed = [ToolMessage(REMOVED_RESULT, tool_call_id=call["id"]) for call in calls]
     return [AIMessage(content="", tool_calls=calls), *removed, AIMessage(content)]
 
@@ -179,8 +275,9 @@ def history_messages(
         turn = history[index]
         messages = turn_messages(turn, index)
         cost = sum(estimate_tokens(str(m.content)) for m in messages)
+        replayed = [*turn.lookups, *(json.dumps(call.args) for call in turn.calls)]
         cost += sum(
-            estimate_tokens(q) + len(REMOVED_RESULT) // CHARS_PER_TOKEN for q in turn.lookups
+            estimate_tokens(text) + len(REMOVED_RESULT) // CHARS_PER_TOKEN for text in replayed
         )
         if used + cost > budget_tokens:
             break
@@ -195,8 +292,14 @@ def _usage(message: BaseMessage) -> tuple[int, int]:
     return int(usage.get("input_tokens") or 0), int(usage.get("output_tokens") or 0)
 
 
-def ungrounded_job_ids(answer: str, runs: list[AgentRunResult]) -> list[int]:
+def ungrounded_job_ids(
+    answer: str, runs: list[AgentRunResult], profile_runs: list[ProfileToolRun] = ()
+) -> list[int]:
     known = {job.job_id for run in runs if run.search_result for job in run.search_result.jobs}
+    for run in profile_runs:
+        known.update(job.job_id for job in run.matches)
+        known.update(gap.job_id for gap in run.gaps)
+        known.update(int(job_id) for job_id in run.args.get("job_ids") or [])
     for run in runs:
         if run.sql_result is None:
             continue
@@ -237,6 +340,7 @@ class CareerChatbot:
         self.max_tool_calls = max_tool_calls
         self.context_tokens = context_tokens
         self.callbacks = callbacks or []
+        self._profile: ProfileToolsLike | None = None
         self.graph = self._build_graph()
 
     def model_turn(
@@ -254,6 +358,26 @@ class CareerChatbot:
             return reply, [reply]
         retry = self.model.invoke([*messages, reply, HumanMessage(LOOKUP_REMINDER)])
         return retry, [reply, retry]
+
+    def _job_data(self, args: dict, runs: list[AgentRunResult]) -> str:
+        question = str(args.get("question", "")).strip()[:500]
+        if not question:
+            return "The tool needs a non-empty question."
+        run = self.agent.invoke(question)
+        runs.append(run)
+        return evidence_json(run)
+
+    def _profile_tool(self, name: str, args: dict) -> ProfileToolRun | str:
+        """Run a profile tool; a string is an error message for the model."""
+        tools = self._profile
+        if tools is None:
+            return NO_USER
+        if name == "match_my_cv":
+            query = ProfileMatchQuery.model_validate(args)
+            return tools.match(
+                location=query.location, since_days=query.since_days, limit=query.limit
+            )
+        return tools.gaps(SkillGapQuery.model_validate(args).job_ids)
 
     def _build_graph(self):
         def call_model(state: ChatState) -> ChatState:
@@ -276,25 +400,32 @@ class CareerChatbot:
             reply = state["messages"][-1]
             messages = list(state["messages"])
             runs = list(state["tool_runs"])
+            profile_runs = list(state["profile_runs"])
             used = state["tool_calls"]
             for call in reply.tool_calls:
                 if used >= self.max_tool_calls:
                     content = "Tool call limit reached; answer from the results above."
                 else:
                     used += 1
-                    question = str(call.get("args", {}).get("question", "")).strip()[:500]
-                    if not question:
-                        content = "The tool needs a non-empty question."
-                    else:
-                        try:
-                            run = self.agent.invoke(question)
-                        except Exception as error:  # tell the model, do not end the chat
-                            content = f"The tool failed ({type(error).__name__}); no data."
+                    try:
+                        if call["name"] in PROFILE_TOOLS:
+                            run = self._profile_tool(call["name"], call.get("args") or {})
+                            if isinstance(run, str):
+                                content = run
+                            else:
+                                profile_runs.append(run)
+                                content = profile_evidence_json(run)
                         else:
-                            runs.append(run)
-                            content = evidence_json(run)
+                            content = self._job_data(call.get("args") or {}, runs)
+                    except Exception as error:  # tell the model, do not end the chat
+                        content = f"The tool failed ({type(error).__name__}); no data."
                 messages.append(ToolMessage(content=content, tool_call_id=call["id"]))
-            return {"messages": messages, "tool_runs": runs, "tool_calls": used}
+            return {
+                "messages": messages,
+                "tool_runs": runs,
+                "profile_runs": profile_runs,
+                "tool_calls": used,
+            }
 
         def after_model(state: ChatState) -> Literal["tools", "__end__"]:
             reply = state["messages"][-1]
@@ -308,13 +439,27 @@ class CareerChatbot:
         graph.add_edge("tools", "model")
         return graph.compile()
 
-    def invoke(self, message: str, history: list[ChatTurn] | None = None) -> ChatRunResult:
+    def invoke(
+        self,
+        message: str,
+        history: list[ChatTurn] | None = None,
+        profile: ProfileToolsLike | None = None,
+    ) -> ChatRunResult:
+        """One turn. ``profile`` gives the signed-in user's saved profile to the tools; its
+        one-line brief joins the system prompt. A chatbot serves one request at a time."""
         started = perf_counter()
-        budget = max(self.context_tokens - RESERVED_TOKENS - estimate_tokens(message), 0)
+        self._profile = profile
+        system = SYSTEM_PROMPT
+        if profile is None:
+            system += "\n\n" + NO_USER
+        else:
+            system += "\n\n" + (profile.brief() or "The user has no saved profile yet.")
+        budget = max(self.context_tokens - RESERVED_TOKENS - estimate_tokens(message + system), 0)
         earlier, dropped = history_messages(history or [], budget)
         state: ChatState = {
-            "messages": [SystemMessage(SYSTEM_PROMPT), *earlier, HumanMessage(message)],
+            "messages": [SystemMessage(system), *earlier, HumanMessage(message)],
             "tool_runs": [],
+            "profile_runs": [],
             "tool_calls": 0,
             "llm_calls": 0,
             "context_tokens": 0,
@@ -339,17 +484,21 @@ class CareerChatbot:
             answer = _text(state["messages"][-1])
         except Exception:
             runs = state.get("tool_runs") or []
-            if not runs:
+            if not runs and not state.get("profile_runs"):
                 raise
-            # The chat model failed after the data came back: show the agent's own answer.
-            answer = runs[-1].answer
+            # The chat model failed after the data came back: show the tools' own results.
+            answer = runs[-1].answer if runs else PROFILE_FALLBACK
             warnings.append("Mô hình chat lỗi; hiển thị kết quả tra cứu gốc.")
         runs = state.get("tool_runs") or []
+        profile_runs = state.get("profile_runs") or []
         if not answer:
-            answer = runs[-1].answer if runs else "Xin lỗi, mình chưa trả lời được câu này."
+            if runs:
+                answer = runs[-1].answer
+            else:
+                answer = PROFILE_FALLBACK if profile_runs else "Xin lỗi, mình chưa trả lời được."
         if state.get("unchecked_numbers"):
             warnings.append(UNCHECKED_WARNING)
-        if unknown := ungrounded_job_ids(answer, runs):
+        if unknown := ungrounded_job_ids(answer, runs, profile_runs):
             warnings.append(
                 "Câu trả lời nhắc job không có trong dữ liệu tra được: "
                 + ", ".join(str(job_id) for job_id in unknown)
@@ -357,6 +506,7 @@ class CareerChatbot:
         return ChatRunResult(
             answer=answer,
             tool_runs=runs,
+            profile_runs=profile_runs,
             warnings=warnings,
             llm_calls=state.get("llm_calls", 0),
             context_tokens=state.get("context_tokens", 0),
@@ -371,14 +521,13 @@ def build_chatbot(agent: CareerAgentLike, settings) -> CareerChatbot:
     from app.llm import build_tool_chat_model
     from app.tracing import build_agent_callbacks
 
-    tool = job_data_tool()
     options = {
         "timeout_seconds": settings.agent_timeout_seconds,
         "max_retries": settings.agent_max_retries,
     }
     return CareerChatbot(
         agent,
-        build_tool_chat_model(settings, [tool], **options),
+        build_tool_chat_model(settings, [job_data_tool(), *profile_tools()], **options),
         build_tool_chat_model(settings, [], **options),
         context_tokens=settings.chat_context_tokens,
         callbacks=build_agent_callbacks(settings),

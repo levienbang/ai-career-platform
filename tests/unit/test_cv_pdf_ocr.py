@@ -1,16 +1,17 @@
-import sys
 from io import BytesIO
+from types import SimpleNamespace
 
 import pytest
+from pydantic import SecretStr
 
+from app.config import Settings
 from app.cv.pdf import (
     CVPDFError,
     DoclingPDFTextLoader,
     EmptyPDFTextError,
-    MacOCRPDFTextLoader,
+    GeminiOCRPDFTextLoader,
     OCRFallbackPDFTextLoader,
     PDFParserUnavailableError,
-    _reading_order,
     build_cv_pdf_loader,
     markdown_to_text,
 )
@@ -67,61 +68,76 @@ def test_unavailable_ocr_keeps_the_no_text_error() -> None:
         loader.load(b"%PDF-", max_pages=5)
 
 
-def test_disabled_ocr_keeps_the_no_text_error() -> None:
-    loader = build_cv_pdf_loader(ocr_enabled=False)
-    loader.primary = StubLoader(EmptyPDFTextError("PDF has no extractable text"))
-
-    with pytest.raises(EmptyPDFTextError):
-        loader.load(b"%PDF-", max_pages=5)
-
-
-def test_ocr_lines_follow_reading_order() -> None:
-    observations = [
-        ("Kỹ năng: Python", 1.0, [0.05, 0.70, 0.5, 0.04]),
-        ("NGUYỄN VĂN A", 1.0, [0.05, 0.86, 0.4, 0.05]),
-        ("Docker", 1.0, [0.60, 0.70, 0.2, 0.04]),
-        ("   ", 0.2, [0.05, 0.50, 0.1, 0.04]),
-    ]
-
-    assert _reading_order(observations) == ["NGUYỄN VĂN A", "Kỹ năng: Python", "Docker"]
+def test_disabled_or_unkeyed_ocr_keeps_the_no_text_error() -> None:
+    keyed = SecretStr("k")
+    assert build_cv_pdf_loader(Settings(_env_file=None, embedding_api_key=keyed)).ocr
+    for settings in (
+        Settings(_env_file=None, cv_ocr_enabled=False, embedding_api_key=keyed),
+        Settings(_env_file=None, embedding_api_key=None),
+    ):
+        loader = build_cv_pdf_loader(settings)
+        assert loader.ocr is None
+        loader.primary = StubLoader(EmptyPDFTextError("PDF has no extractable text"))
+        with pytest.raises(EmptyPDFTextError):
+            loader.load(b"%PDF-", max_pages=5)
 
 
-def test_missing_ocr_extra_is_reported(monkeypatch) -> None:
-    monkeypatch.setitem(sys.modules, "ocrmac", None)
-    monkeypatch.setitem(sys.modules, "ocrmac.ocrmac", None)
+def _scanned_pdf(pages: int = 1) -> bytes:
+    from PIL import Image
 
-    with pytest.raises(PDFParserUnavailableError, match="--extra ocr"):
-        MacOCRPDFTextLoader().load(b"%PDF-", max_pages=5)
-
-
-def _scanned_pdf(lines: list[str]) -> bytes:
-    from PIL import Image, ImageDraw, ImageFont
-
-    font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", 34)
-    image = Image.new("RGB", (1240, 600), "white")
-    draw = ImageDraw.Draw(image)
-    for index, line in enumerate(lines):
-        draw.text((60, 80 + index * 70), line, fill="black", font=font)
+    images = [Image.new("RGB", (300, 200), "white") for _ in range(pages)]
     buffer = BytesIO()
-    image.save(buffer, "PDF", resolution=150)
+    images[0].save(buffer, "PDF", save_all=True, append_images=images[1:])
     return buffer.getvalue()
 
 
-@pytest.mark.skipif(sys.platform != "darwin", reason="Apple Vision OCR is macOS only")
-def test_scanned_vietnamese_cv_is_read_by_ocr() -> None:
-    pytest.importorskip("ocrmac")
-    content = _scanned_pdf(["NGUYỄN VĂN A - Kỹ sư học máy", "Kỹ năng: Python, Docker"])
+class FakeGemini:
+    """Records the request; answers with ``text`` or raises ``error``."""
+
+    def __init__(self, text: str = "", error: Exception | None = None) -> None:
+        self.requests: list[dict] = []
+        self.models = SimpleNamespace(generate_content=self._generate)
+        self.text, self.error = text, error
+
+    def _generate(self, **request):
+        self.requests.append(request)
+        if self.error:
+            raise self.error
+        return SimpleNamespace(text=self.text)
+
+
+def _gemini(client: FakeGemini) -> GeminiOCRPDFTextLoader:
+    return GeminiOCRPDFTextLoader("k", "gemini-test", timeout_seconds=5, client=client)
+
+
+def test_scanned_pdf_is_sent_to_gemini_as_one_pdf() -> None:
+    client = FakeGemini("NGUYỄN VĂN A\nKỹ năng: Python, Docker")
+    content = _scanned_pdf()
 
     with pytest.raises(EmptyPDFTextError):
         DoclingPDFTextLoader().load(content, max_pages=5)
-    text = build_cv_pdf_loader(ocr_enabled=True).load(content, max_pages=5)
+    text = OCRFallbackPDFTextLoader(DoclingPDFTextLoader(), _gemini(client)).load(
+        content, max_pages=5
+    )
 
-    assert text.splitlines() == ["NGUYỄN VĂN A - Kỹ sư học máy", "Kỹ năng: Python, Docker"]
+    assert text == "NGUYỄN VĂN A\nKỹ năng: Python, Docker"
+    request = client.requests[0]
+    assert request["model"] == "gemini-test"
+    pdf, prompt = request["contents"]
+    assert pdf.inline_data.mime_type == "application/pdf" and pdf.inline_data.data == content
+    assert "Transcribe all text" in prompt
 
 
-@pytest.mark.skipif(sys.platform != "darwin", reason="Apple Vision OCR is macOS only")
-def test_ocr_enforces_the_page_limit() -> None:
-    pytest.importorskip("ocrmac")
+def test_ocr_enforces_the_page_limit_before_calling_gemini() -> None:
+    client = FakeGemini("text")
 
     with pytest.raises(CVPDFError, match="page limit"):
-        MacOCRPDFTextLoader().load(_scanned_pdf(["Python"]), max_pages=0)
+        _gemini(client).load(_scanned_pdf(pages=3), max_pages=2)
+    assert client.requests == []
+
+
+def test_gemini_failures_and_empty_answers_are_errors() -> None:
+    with pytest.raises(CVPDFError, match="OCR failed .*TimeoutError"):
+        _gemini(FakeGemini(error=TimeoutError())).load(_scanned_pdf(), max_pages=5)
+    with pytest.raises(EmptyPDFTextError):
+        _gemini(FakeGemini("  ")).load(_scanned_pdf(), max_pages=5)
