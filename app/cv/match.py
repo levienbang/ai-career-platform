@@ -48,6 +48,20 @@ class CVMatchService:
         profile = self.extractor.extract(cv_text)
         recognized, unknown = recognize_cv_skills(self.session, profile, cv_text)
         query = build_cv_query(profile, recognized)
+        if len(recognized) < self.settings.cv_match_min_skills:
+            # Dense similarity cannot tell a nurse CV from an IT one (0.62 vs 0.75), so
+            # the gate reads skills instead, before any embedding call.
+            return CVMatchReport(
+                recognized_skills=sorted(recognized.values(), key=lambda item: item.skill),
+                unrecognized_skills=sorted(unknown),
+                query=query,
+                jobs=[],
+                notice=(
+                    f"CV has {len(recognized)} skill(s) that jobs on this platform ask for "
+                    f"(at least {self.settings.cv_match_min_skills} needed); the platform "
+                    "lists IT jobs only."
+                ),
+            )
         hits = self.dense_search.search(query, limit=self.settings.cv_match_candidates)
         jobs_by_id = {
             job.id: job

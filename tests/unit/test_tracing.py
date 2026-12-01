@@ -5,7 +5,7 @@ from app.config import Settings
 from app.graph.builder import CareerAgent
 from app.graph.router import RouteDecision
 from app.tools.sql_tool import SQLToolResult
-from app.tracing import build_agent_callbacks
+from app.tracing import build_agent_callbacks, flush_tracing, langfuse_enabled
 
 
 class FakeRouter:
@@ -59,3 +59,18 @@ def test_agent_emits_full_graph_trace_without_network():
     assert result.route == "sql"
     assert callback.starts >= 3
     assert callback.ends >= 3
+
+
+def test_langfuse_is_off_without_both_keys():
+    settings = Settings(_env_file=None)
+    assert not langfuse_enabled(settings)
+    assert not langfuse_enabled(Settings(_env_file=None, langfuse_public_key="pk-lf-x"))
+    assert build_agent_callbacks(settings) == []
+    flush_tracing(settings)  # a no-op without keys
+
+
+def test_langfuse_is_on_with_both_keys():
+    settings = Settings(
+        _env_file=None, langfuse_public_key="pk-lf-x", langfuse_secret_key=SecretStr("sk-lf-x")
+    )
+    assert langfuse_enabled(settings)

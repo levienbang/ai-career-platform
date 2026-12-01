@@ -172,7 +172,7 @@ query. `evaluation/evaluate_judge.py` repeats this with an LLM judge at scale.
   sheet.
 - **Chat eval that found a real hallucination.** Short follow-ups ("thế còn Golang?") made the
   chat model invent counts in 3 of 16 cases; replaying earlier lookups as tool calls fixed it (16/16).
-- **486 offline tests** in CI (fake LLM/embeddings, SQLite, in-memory Qdrant) — no keys, no cost.
+- **501 offline tests** in CI (fake LLM/embeddings, SQLite, in-memory Qdrant) — no keys, no cost.
 
 ---
 

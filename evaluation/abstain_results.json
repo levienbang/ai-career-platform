@@ -1,0 +1,924 @@
+{
+  "search": {
+    "graded_pool_jobs": [
+      {
+        "pool": "par-01",
+        "job_id": 18,
+        "relevance": 0.95,
+        "grade": 2
+      },
+      {
+        "pool": "par-01",
+        "job_id": 17,
+        "relevance": 0.93,
+        "grade": 2
+      },
+      {
+        "pool": "par-01",
+        "job_id": 11,
+        "relevance": 0.9,
+        "grade": 2
+      },
+      {
+        "pool": "par-01",
+        "job_id": 39,
+        "relevance": 0.78,
+        "grade": 2
+      },
+      {
+        "pool": "par-01",
+        "job_id": 2,
+        "relevance": 0.7,
+        "grade": 2
+      },
+      {
+        "pool": "par-01",
+        "job_id": 67,
+        "relevance": 0.55,
+        "grade": 1
+      },
+      {
+        "pool": "par-01",
+        "job_id": 68,
+        "relevance": 0.55,
+        "grade": 1
+      },
+      {
+        "pool": "par-01",
+        "job_id": 69,
+        "relevance": 0.55,
+        "grade": 1
+      },
+      {
+        "pool": "par-01",
+        "job_id": 118,
+        "relevance": 0.45,
+        "grade": 1
+      },
+      {
+        "pool": "par-01",
+        "job_id": 111,
+        "relevance": 0.45,
+        "grade": 1
+      },
+      {
+        "pool": "par-02",
+        "job_id": 504,
+        "relevance": 0.95,
+        "grade": 2
+      },
+      {
+        "pool": "par-02",
+        "job_id": 511,
+        "relevance": 0.93,
+        "grade": 2
+      },
+      {
+        "pool": "par-02",
+        "job_id": 448,
+        "relevance": 0.9,
+        "grade": 2
+      },
+      {
+        "pool": "par-02",
+        "job_id": 565,
+        "relevance": 0.88,
+        "grade": 1
+      },
+      {
+        "pool": "par-02",
+        "job_id": 131,
+        "relevance": 0.85,
+        "grade": 2
+      },
+      {
+        "pool": "par-02",
+        "job_id": 492,
+        "relevance": 0.8,
+        "grade": 2
+      },
+      {
+        "pool": "par-02",
+        "job_id": 421,
+        "relevance": 0.62,
+        "grade": 1
+      },
+      {
+        "pool": "par-02",
+        "job_id": 257,
+        "relevance": 0.55,
+        "grade": 2
+      },
+      {
+        "pool": "par-02",
+        "job_id": 596,
+        "relevance": 0.45,
+        "grade": 0
+      },
+      {
+        "pool": "par-02",
+        "job_id": 619,
+        "relevance": 0.25,
+        "grade": null
+      },
+      {
+        "pool": "par-03",
+        "job_id": 624,
+        "relevance": 0.95,
+        "grade": 2
+      },
+      {
+        "pool": "par-03",
+        "job_id": 594,
+        "relevance": 0.92,
+        "grade": 2
+      },
+      {
+        "pool": "par-03",
+        "job_id": 200,
+        "relevance": 0.85,
+        "grade": 2
+      },
+      {
+        "pool": "par-03",
+        "job_id": 153,
+        "relevance": 0.72,
+        "grade": 2
+      },
+      {
+        "pool": "par-03",
+        "job_id": 536,
+        "relevance": 0.3,
+        "grade": 1
+      },
+      {
+        "pool": "par-03",
+        "job_id": 480,
+        "relevance": 0.25,
+        "grade": 1
+      },
+      {
+        "pool": "par-03",
+        "job_id": 522,
+        "relevance": 0.2,
+        "grade": 0
+      },
+      {
+        "pool": "par-03",
+        "job_id": 457,
+        "relevance": 0.18,
+        "grade": 1
+      },
+      {
+        "pool": "par-03",
+        "job_id": 241,
+        "relevance": 0.12,
+        "grade": null
+      },
+      {
+        "pool": "par-03",
+        "job_id": 76,
+        "relevance": 0.02,
+        "grade": 0
+      },
+      {
+        "pool": "par-04",
+        "job_id": 63,
+        "relevance": 0.95,
+        "grade": 2
+      },
+      {
+        "pool": "par-04",
+        "job_id": 83,
+        "relevance": 0.9,
+        "grade": 2
+      },
+      {
+        "pool": "par-04",
+        "job_id": 64,
+        "relevance": 0.85,
+        "grade": 2
+      },
+      {
+        "pool": "par-04",
+        "job_id": 65,
+        "relevance": 0.82,
+        "grade": 2
+      },
+      {
+        "pool": "par-04",
+        "job_id": 84,
+        "relevance": 0.7,
+        "grade": 1
+      },
+      {
+        "pool": "par-04",
+        "job_id": 91,
+        "relevance": 0.45,
+        "grade": null
+      },
+      {
+        "pool": "par-04",
+        "job_id": 35,
+        "relevance": 0.35,
+        "grade": 0
+      },
+      {
+        "pool": "par-04",
+        "job_id": 178,
+        "relevance": 0.3,
+        "grade": 1
+      },
+      {
+        "pool": "par-04",
+        "job_id": 98,
+        "relevance": 0.1,
+        "grade": 0
+      },
+      {
+        "pool": "par-04",
+        "job_id": 333,
+        "relevance": 0.05,
+        "grade": null
+      },
+      {
+        "pool": "par-05",
+        "job_id": 49,
+        "relevance": 0.97,
+        "grade": 2
+      },
+      {
+        "pool": "par-05",
+        "job_id": 103,
+        "relevance": 0.9,
+        "grade": 1
+      },
+      {
+        "pool": "par-05",
+        "job_id": 124,
+        "relevance": 0.82,
+        "grade": 1
+      },
+      {
+        "pool": "par-05",
+        "job_id": 59,
+        "relevance": 0.78,
+        "grade": 2
+      },
+      {
+        "pool": "par-05",
+        "job_id": 48,
+        "relevance": 0.75,
+        "grade": 2
+      },
+      {
+        "pool": "par-05",
+        "job_id": 56,
+        "relevance": 0.7,
+        "grade": 2
+      },
+      {
+        "pool": "par-05",
+        "job_id": 52,
+        "relevance": 0.66,
+        "grade": 2
+      },
+      {
+        "pool": "par-05",
+        "job_id": 53,
+        "relevance": 0.64,
+        "grade": 2
+      },
+      {
+        "pool": "par-05",
+        "job_id": 41,
+        "relevance": 0.6,
+        "grade": 1
+      },
+      {
+        "pool": "par-05",
+        "job_id": 155,
+        "relevance": 0.55,
+        "grade": 1
+      },
+      {
+        "pool": "par-06",
+        "job_id": 578,
+        "relevance": 0.97,
+        "grade": 2
+      },
+      {
+        "pool": "par-06",
+        "job_id": 350,
+        "relevance": 0.95,
+        "grade": 2
+      },
+      {
+        "pool": "par-06",
+        "job_id": 22,
+        "relevance": 0.93,
+        "grade": 2
+      },
+      {
+        "pool": "par-06",
+        "job_id": 569,
+        "relevance": 0.92,
+        "grade": 2
+      },
+      {
+        "pool": "par-06",
+        "job_id": 692,
+        "relevance": 0.9,
+        "grade": 2
+      },
+      {
+        "pool": "par-06",
+        "job_id": 815,
+        "relevance": 0.88,
+        "grade": 2
+      },
+      {
+        "pool": "par-06",
+        "job_id": 690,
+        "relevance": 0.85,
+        "grade": 2
+      },
+      {
+        "pool": "par-06",
+        "job_id": 806,
+        "relevance": 0.78,
+        "grade": 2
+      },
+      {
+        "pool": "par-06",
+        "job_id": 561,
+        "relevance": 0.72,
+        "grade": 2
+      },
+      {
+        "pool": "par-06",
+        "job_id": 103,
+        "relevance": 0.3,
+        "grade": 0
+      },
+      {
+        "pool": "par-07",
+        "job_id": 573,
+        "relevance": 0.93,
+        "grade": 2
+      },
+      {
+        "pool": "par-07",
+        "job_id": 164,
+        "relevance": 0.9,
+        "grade": 2
+      },
+      {
+        "pool": "par-07",
+        "job_id": 544,
+        "relevance": 0.88,
+        "grade": 2
+      },
+      {
+        "pool": "par-07",
+        "job_id": 131,
+        "relevance": 0.82,
+        "grade": 1
+      },
+      {
+        "pool": "par-07",
+        "job_id": 492,
+        "relevance": 0.78,
+        "grade": 1
+      },
+      {
+        "pool": "par-07",
+        "job_id": 193,
+        "relevance": 0.72,
+        "grade": 1
+      },
+      {
+        "pool": "par-07",
+        "job_id": 196,
+        "relevance": 0.7,
+        "grade": 1
+      },
+      {
+        "pool": "par-07",
+        "job_id": 747,
+        "relevance": 0.62,
+        "grade": 1
+      },
+      {
+        "pool": "par-07",
+        "job_id": 526,
+        "relevance": 0.58,
+        "grade": 1
+      },
+      {
+        "pool": "par-07",
+        "job_id": 924,
+        "relevance": 0.05,
+        "grade": null
+      },
+      {
+        "pool": "par-08",
+        "job_id": 421,
+        "relevance": 0.95,
+        "grade": 2
+      },
+      {
+        "pool": "par-08",
+        "job_id": 728,
+        "relevance": 0.8,
+        "grade": 0
+      },
+      {
+        "pool": "par-08",
+        "job_id": 478,
+        "relevance": 0.8,
+        "grade": 0
+      },
+      {
+        "pool": "par-08",
+        "job_id": 730,
+        "relevance": 0.7,
+        "grade": 0
+      },
+      {
+        "pool": "par-08",
+        "job_id": 567,
+        "relevance": 0.7,
+        "grade": 0
+      },
+      {
+        "pool": "par-08",
+        "job_id": 395,
+        "relevance": 0.3,
+        "grade": null
+      },
+      {
+        "pool": "par-08",
+        "job_id": 435,
+        "relevance": 0.15,
+        "grade": null
+      },
+      {
+        "pool": "par-08",
+        "job_id": 933,
+        "relevance": 0.1,
+        "grade": null
+      },
+      {
+        "pool": "par-08",
+        "job_id": 301,
+        "relevance": 0.05,
+        "grade": 0
+      },
+      {
+        "pool": "par-08",
+        "job_id": 36,
+        "relevance": 0.05,
+        "grade": null
+      },
+      {
+        "pool": "par-09",
+        "job_id": 846,
+        "relevance": 0.95,
+        "grade": 2
+      },
+      {
+        "pool": "par-09",
+        "job_id": 850,
+        "relevance": 0.9,
+        "grade": 1
+      },
+      {
+        "pool": "par-09",
+        "job_id": 505,
+        "relevance": 0.88,
+        "grade": 2
+      },
+      {
+        "pool": "par-09",
+        "job_id": 172,
+        "relevance": 0.85,
+        "grade": 2
+      },
+      {
+        "pool": "par-09",
+        "job_id": 872,
+        "relevance": 0.82,
+        "grade": 1
+      },
+      {
+        "pool": "par-09",
+        "job_id": 864,
+        "relevance": 0.78,
+        "grade": 1
+      },
+      {
+        "pool": "par-09",
+        "job_id": 484,
+        "relevance": 0.72,
+        "grade": 1
+      },
+      {
+        "pool": "par-09",
+        "job_id": 855,
+        "relevance": 0.6,
+        "grade": null
+      },
+      {
+        "pool": "par-09",
+        "job_id": 395,
+        "relevance": 0.15,
+        "grade": null
+      },
+      {
+        "pool": "par-09",
+        "job_id": 780,
+        "relevance": 0.05,
+        "grade": null
+      },
+      {
+        "pool": "par-10",
+        "job_id": 37,
+        "relevance": 0.95,
+        "grade": 2
+      },
+      {
+        "pool": "par-10",
+        "job_id": 17,
+        "relevance": 0.92,
+        "grade": 2
+      },
+      {
+        "pool": "par-10",
+        "job_id": 2,
+        "relevance": 0.88,
+        "grade": 2
+      },
+      {
+        "pool": "par-10",
+        "job_id": 31,
+        "relevance": 0.85,
+        "grade": 2
+      },
+      {
+        "pool": "par-10",
+        "job_id": 864,
+        "relevance": 0.25,
+        "grade": 0
+      },
+      {
+        "pool": "par-10",
+        "job_id": 4,
+        "relevance": 0.15,
+        "grade": 0
+      },
+      {
+        "pool": "par-10",
+        "job_id": 5,
+        "relevance": 0.15,
+        "grade": 0
+      },
+      {
+        "pool": "par-10",
+        "job_id": 409,
+        "relevance": 0.05,
+        "grade": 0
+      },
+      {
+        "pool": "par-10",
+        "job_id": 154,
+        "relevance": 0.05,
+        "grade": 0
+      },
+      {
+        "pool": "par-10",
+        "job_id": 442,
+        "relevance": 0.05,
+        "grade": null
+      }
+    ],
+    "off_domain": [
+      {
+        "query": "tìm việc đầu bếp nhà hàng",
+        "top": [
+          {
+            "job_id": 143,
+            "title": "Nhân Viên Kinh Doanh Phần Mềm",
+            "relevance": 0.12
+          },
+          {
+            "job_id": 135,
+            "title": "Nhân Viên Kinh Doanh Phần Mềm",
+            "relevance": 0.12
+          },
+          {
+            "job_id": 321,
+            "title": "Nhân Viên Kinh Doanh Phần Mềm",
+            "relevance": 0.1
+          }
+        ]
+      },
+      {
+        "query": "tuyển kế toán tổng hợp",
+        "top": [
+          {
+            "job_id": 937,
+            "title": "Chuyên Viên Phân Tích Nghiệp Vụ",
+            "relevance": 0.55
+          },
+          {
+            "job_id": 925,
+            "title": "Chuyên Viên Phân Tích Nghiệp Vụ-Kế Toán Giao Dịch",
+            "relevance": 0.5
+          },
+          {
+            "job_id": 91,
+            "title": "Chuyên Viên Phân Tích Dữ Liệu",
+            "relevance": 0.42
+          }
+        ]
+      },
+      {
+        "query": "lái xe tải giao hàng",
+        "top": [
+          {
+            "job_id": 918,
+            "title": "Nhân Viên Phát Triển Kinh Doanh Về Dịch Vụ Vận Chuyển Đồ Ăn Bằng Công Nghệ",
+            "relevance": 0.15
+          },
+          {
+            "job_id": 415,
+            "title": "Huấn luyện viên phần mềm hậu cần",
+            "relevance": 0.12
+          },
+          {
+            "job_id": 397,
+            "title": "Nhân Viên Kinh Doanh Phần Mềm Vận Tải",
+            "relevance": 0.1
+          }
+        ]
+      },
+      {
+        "query": "điều dưỡng bệnh viện",
+        "top": [
+          {
+            "job_id": 782,
+            "title": "Chuyên Viên IT & System Coordinator",
+            "relevance": 0.2
+          },
+          {
+            "job_id": 190,
+            "title": "Chuyên Viên Phát Triển Phần Mềm",
+            "relevance": 0.15
+          },
+          {
+            "job_id": 930,
+            "title": "Nhân Viên Công Nghệ Thông Tin",
+            "relevance": 0.1
+          }
+        ]
+      },
+      {
+        "query": "kỹ sư cơ khí thiết kế khuôn mẫu",
+        "top": [
+          {
+            "job_id": 382,
+            "title": "Nhân Viên Lập Trình Khuôn (Công Nghệ)",
+            "relevance": 0.9
+          },
+          {
+            "job_id": 396,
+            "title": "Lập Trình CNC",
+            "relevance": 0.88
+          },
+          {
+            "job_id": 282,
+            "title": "Nhân Viên Lập Trình Phay CNC",
+            "relevance": 0.85
+          }
+        ]
+      },
+      {
+        "query": "giáo viên dạy tiếng Anh cho trẻ em",
+        "top": [
+          {
+            "job_id": 409,
+            "title": "Giảng Viên Dạy Lập Trình Cho Trẻ Part Time",
+            "relevance": 0.55
+          },
+          {
+            "job_id": 154,
+            "title": "Giảng Viên Lập Trình Part-Time",
+            "relevance": 0.5
+          },
+          {
+            "job_id": 442,
+            "title": "Trợ Giảng/ Gia Sư/ Giáo Viên Part-Time CNTT/Lập Trình/Điện Tử/Truyền Thông Đa Phương Tiện",
+            "relevance": 0.3
+          }
+        ]
+      }
+    ],
+    "failures": []
+  },
+  "cv": [
+    {
+      "id": "it-backend",
+      "label": "it",
+      "recognized_skills": [
+        "Amazon Web Services",
+        "Celery",
+        "Django",
+        "Docker",
+        "FastAPI",
+        "Git",
+        "Linux",
+        "PostgreSQL",
+        "Pytest",
+        "Python",
+        "RabbitMQ",
+        "Redis"
+      ],
+      "unrecognized_skills": [],
+      "top_semantic": 0.7664,
+      "best_final": 0.7297,
+      "best_fit": 0.7143,
+      "best_title": "Nhà phát triển phụ trợ (Python/Django)"
+    },
+    {
+      "id": "it-data",
+      "label": "it",
+      "recognized_skills": [
+        "BigQuery",
+        "MS Excel",
+        "Pandas",
+        "Power BI",
+        "Python",
+        "SQL",
+        "Thống kê"
+      ],
+      "unrecognized_skills": [],
+      "top_semantic": 0.7756,
+      "best_final": 0.8148,
+      "best_fit": 1.0,
+      "best_title": "Nhân Viên Xử Lí Dữ Liệu ( CV Tiếng Nhật)"
+    },
+    {
+      "id": "it-frontend",
+      "label": "it",
+      "recognized_skills": [
+        "CSS",
+        "Figma",
+        "Git",
+        "HTML",
+        "JavaScript",
+        "Next.js",
+        "React",
+        "Redux",
+        "Tailwind CSS",
+        "TypeScript"
+      ],
+      "unrecognized_skills": [],
+      "top_semantic": 0.7495,
+      "best_final": 0.8407,
+      "best_fit": 1.0,
+      "best_title": "Nhà phát triển Frontend (ReactJS, NextJS)"
+    },
+    {
+      "id": "it-ai-intern",
+      "label": "it",
+      "recognized_skills": [
+        "Docker",
+        "Git",
+        "Hugging Face",
+        "LangChain",
+        "NumPy",
+        "PyTorch",
+        "Python",
+        "SQL",
+        "Scikit-learn"
+      ],
+      "unrecognized_skills": [],
+      "top_semantic": 0.7634,
+      "best_final": 0.7603,
+      "best_fit": 0.8,
+      "best_title": "LLM Engineer"
+    },
+    {
+      "id": "non-mechanical",
+      "label": "non_it",
+      "recognized_skills": [
+        "AutoCAD",
+        "SolidWorks"
+      ],
+      "unrecognized_skills": [
+        "CNC",
+        "Quản lý sản xuất"
+      ],
+      "top_semantic": 0.7282,
+      "best_final": 0.8223,
+      "best_fit": 1.0,
+      "best_title": "Nhân Viên Triển Khai Và Lập Trình Máy Cnc"
+    },
+    {
+      "id": "non-accountant",
+      "label": "non_it",
+      "recognized_skills": [
+        "MS Excel"
+      ],
+      "unrecognized_skills": [
+        "Báo cáo tài chính",
+        "Công nợ",
+        "Hạch toán",
+        "MISA",
+        "Thuế GTGT và TNDN"
+      ],
+      "top_semantic": 0.7076,
+      "best_final": 0.5877,
+      "best_fit": 0.5,
+      "best_title": "Nhân Viên Xử Lí Dữ Liệu ( CV Tiếng Nhật)"
+    },
+    {
+      "id": "non-marketing",
+      "label": "non_it",
+      "recognized_skills": [
+        "Chạy quảng cáo Facebook Ads"
+      ],
+      "unrecognized_skills": [
+        "Canva",
+        "Content marketing",
+        "Giao tiếp",
+        "Lập kế hoạch truyền thông",
+        "TikTok"
+      ],
+      "top_semantic": 0.7067,
+      "best_final": 0.624,
+      "best_fit": 0.5,
+      "best_title": "Phát triển kinh doanh AI"
+    },
+    {
+      "id": "non-nurse",
+      "label": "non_it",
+      "recognized_skills": [],
+      "unrecognized_skills": [
+        "Chăm sóc bệnh nhân",
+        "Ghi hồ sơ bệnh án",
+        "Giao tiếp",
+        "Hướng dẫn người nhà",
+        "Làm việc ca",
+        "Sơ cấp cứu",
+        "Theo dõi dấu hiệu sinh tồn",
+        "Thực hiện y lệnh",
+        "Tiêm truyền"
+      ],
+      "top_semantic": 0.6194,
+      "best_final": 0.3716,
+      "best_fit": 0.0,
+      "best_title": "Nhân Viên Triển Khai Phần Mềm"
+    },
+    {
+      "id": "border-embedded",
+      "label": "borderline",
+      "recognized_skills": [
+        "C",
+        "C++",
+        "Embedded Linux",
+        "FreeRTOS",
+        "Git",
+        "I2C",
+        "SPI",
+        "UART"
+      ],
+      "unrecognized_skills": [
+        "Altium",
+        "STM32",
+        "Viết driver cảm biến"
+      ],
+      "top_semantic": 0.755,
+      "best_final": 0.753,
+      "best_fit": 0.75,
+      "best_title": "Kỹ Sư Lập Trình Nhúng Vi Điều Khiển"
+    },
+    {
+      "id": "border-mech-python",
+      "label": "borderline",
+      "recognized_skills": [
+        "AutoCAD",
+        "MS Excel",
+        "Python",
+        "SQL",
+        "SolidWorks"
+      ],
+      "unrecognized_skills": [],
+      "top_semantic": 0.7292,
+      "best_final": 0.6849,
+      "best_fit": 0.6667,
+      "best_title": "Kỹ sư phần mềm"
+    }
+  ]
+}

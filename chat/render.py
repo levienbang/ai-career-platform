@@ -116,6 +116,12 @@ def cv_match(data: dict[str, Any], file_name: str) -> str:
             "_Skill chưa có job nào yêu cầu:_ " + ", ".join(data["unrecognized_skills"][:15])
         )
     jobs = data.get("jobs", [])
+    if data.get("notice"):
+        parts.append(
+            "Chưa có job phù hợp với CV này: CV có quá ít skill mà các job trên nền tảng yêu "
+            "cầu (hệ thống hiện chỉ có job IT)."
+        )
+        return "\n\n".join(parts)
     if not jobs:
         parts.append("Không tìm thấy job phù hợp.")
         return "\n\n".join(parts)

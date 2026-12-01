@@ -60,3 +60,5 @@ class CVGapReport(CVSkillsReport):
 class CVMatchReport(CVSkillsReport):
     query: str
     jobs: list[CVMatchedJob]
+    # Set, with no jobs, when the CV has too few skills from the job taxonomy to match.
+    notice: str | None = None

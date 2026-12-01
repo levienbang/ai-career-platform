@@ -64,6 +64,21 @@ tested without a model call. The CV endpoint reads a PDF in memory and does not
 persist its text or extracted profile. Indexing is explicit after import, so a
 new PostgreSQL job is not searchable in Qdrant until indexed.
 
+System prompts live in `app/prompts/`, one Markdown file each, loaded by
+`load_prompt(name)`; code keeps only the short human-message templates that carry
+variables. After editing a prompt, rerun the evaluation that covers it and restart the
+API (prompts are read once per process):
+
+| Prompt | Used by | Evaluation to rerun |
+|---|---|---|
+| `chat_system.md` | chat model (`app/graph/chatbot.py`) | `evaluation.evaluate_chat` |
+| `router.md` | route SQL / search / both | `evaluation.evaluate_routing` |
+| `sql_writer.md` | text-to-SQL | `evaluation.evaluate_real_data` |
+| `rerank.md` | LLM reranker | `evaluation.evaluate_rerank_pools --run` |
+| `job_extract.md` | job import | (imports; no frozen set) |
+| `cv_extract.md` | CV upload | (no frozen set) |
+| `skill_learning.md` | alias learning | (no frozen set) |
+
 ## Fast development with Docker
 
 Build the development image once, then run Compose with source mounts and Uvicorn
@@ -267,6 +282,42 @@ Qwen calls and no agent calls. With Qwen3 235B:
 The model imitates the pattern in its context: earlier answers that look like plain text
 teach it to answer follow-ups from memory, while real tool calls teach it to look up.
 Median decision latency is 0.9 s, p95 2.1 s.
+
+### "No matching job" gates
+
+The platform lists IT jobs only, so without a gate a chef query or a nurse CV still gets
+the nearest IT jobs. Two thresholds, calibrated with `python -m evaluation.evaluate_abstain`
+(42 paid calls; synthetic CVs and out-of-domain queries in `abstain_cases.json`, results in
+`abstain_results.json`, `--report` re-reads them for free):
+
+| Gate | Setting | What it reads | Calibration |
+|---|---|---|---|
+| Search (agent and chat) | `SEARCH_MIN_RELEVANCE=0.3` | the LLM reranker's 0..1 relevance per job | on 87 graded pool jobs it drops 2/71 relevant and 9/16 irrelevant ones; chef, truck driver and nurse queries (top 0.12-0.20) return no job, accountant and English teacher still get adjacent jobs (0.55) |
+| CV match | `CV_MATCH_MIN_SKILLS=3` | skills from the job taxonomy recognised in the CV | IT CVs had 7-12, borderline (embedded C, mechanical engineer learning Python) 5-8, non-IT 0-2; dense similarity cannot separate them (nurse 0.62, IT 0.75-0.78) |
+
+Search keeps cross-encoder and hybrid results unchanged: only the LLM's relevance is on a
+calibrated scale. The search tool reports `low_relevance_dropped`, and the chat model is
+told to say "no matching job" when nothing is left. A gated CV match returns `jobs: []`
+with a `notice`, before any embedding call. Ten synthetic CVs are a small sample: recheck
+the threshold with real CVs.
+
+### Tracing (Langfuse Cloud)
+
+With `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` set, every chat turn and agent run is
+traced: prompts, tool calls, model, tokens, latency and cost per step. The chat graph run is
+named `chat_turn`; the agent graph it calls appears inside it. Only the graphs get the
+callback: CV extraction and job import are never traced, so CV text is not sent. Traces are
+batched in the background and flushed when the API stops. `LANGFUSE_HOST` defaults to the
+EU region; a US project uses `https://us.cloud.langfuse.com`.
+
+Needs `langfuse>=5.2`: Langfuse Cloud removed its v3 APIs on 2026-11-16 and silently drops
+spans from the 3.x SDK (the export still answers 200). Read data back with
+`GET /api/public/v2/observations` (the old `/api/public/traces` answers 410). When the agent
+runs as the chat's tool it uses the chat's callbacks only, so each model call is recorded
+once. Costs show only after the models' prices are added in Langfuse (Settings, Models):
+DeepSeek and Bedrock Qwen are not in its default price list. A measured chat turn with a
+search: 4 model calls, Qwen 767 + 1289 input tokens, DeepSeek router 182, reranker 8107 (about
+three quarters of the turn's tokens).
 
 ### Backup model (Qwen on Amazon Bedrock)
 

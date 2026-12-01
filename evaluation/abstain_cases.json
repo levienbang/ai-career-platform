@@ -1,0 +1,63 @@
+{
+  "note": "Synthetic CVs and out-of-domain queries for calibrating when to answer 'no matching job'. No real person.",
+  "off_domain_queries": [
+    "tìm việc đầu bếp nhà hàng",
+    "tuyển kế toán tổng hợp",
+    "lái xe tải giao hàng",
+    "điều dưỡng bệnh viện",
+    "kỹ sư cơ khí thiết kế khuôn mẫu",
+    "giáo viên dạy tiếng Anh cho trẻ em"
+  ],
+  "cvs": [
+    {
+      "id": "it-backend",
+      "label": "it",
+      "text": "Mục tiêu: trở thành Backend Developer. Học vấn: Kỹ sư Công nghệ thông tin, Đại học Bách khoa, 2024. Kinh nghiệm: 1 năm Backend Developer tại một công ty phần mềm: xây dựng REST API bằng Python và FastAPI, PostgreSQL, Redis, viết unit test với pytest, triển khai bằng Docker trên AWS. Dự án: hệ thống quản lý đơn hàng dùng Django, Celery, RabbitMQ. Kỹ năng: Python, FastAPI, Django, PostgreSQL, Redis, Docker, Git, Linux, AWS."
+    },
+    {
+      "id": "it-data",
+      "label": "it",
+      "text": "Mục tiêu: Data Analyst. Học vấn: Cử nhân Hệ thống thông tin quản lý, 2023. Kinh nghiệm: 2 năm Data Analyst tại công ty thương mại điện tử: viết truy vấn SQL trên BigQuery, xây dashboard Power BI và Looker Studio, phân tích A/B test bằng Python (pandas, scipy), làm sạch dữ liệu với Excel. Dự án: dự báo doanh số bằng mô hình hồi quy. Kỹ năng: SQL, Python, pandas, Power BI, Excel, BigQuery, thống kê."
+    },
+    {
+      "id": "it-frontend",
+      "label": "it",
+      "text": "Mục tiêu: Frontend Developer. Học vấn: Kỹ sư Khoa học máy tính, 2025. Kinh nghiệm: thực tập 6 tháng Frontend tại startup: phát triển giao diện bằng React, TypeScript, Next.js, Tailwind CSS, gọi API REST, quản lý state bằng Redux. Dự án: website bán hàng responsive, tối ưu Lighthouse. Kỹ năng: JavaScript, TypeScript, React, Next.js, HTML, CSS, Tailwind CSS, Git, Figma."
+    },
+    {
+      "id": "it-ai-intern",
+      "label": "it",
+      "text": "Mục tiêu: AI Engineer Intern. Học vấn: sinh viên năm 3 Khoa học dữ liệu. Dự án: chatbot hỏi đáp tài liệu bằng RAG với LangChain, embedding và Qdrant; huấn luyện mô hình phân loại ảnh bằng PyTorch (CNN), fine-tune BERT phân loại cảm xúc tiếng Việt bằng Hugging Face Transformers. Kỹ năng: Python, PyTorch, Hugging Face, LangChain, scikit-learn, NumPy, SQL, Docker, Git."
+    },
+    {
+      "id": "non-mechanical",
+      "label": "non_it",
+      "text": "Mục tiêu: Kỹ sư cơ khí thiết kế. Học vấn: Kỹ sư Cơ khí chế tạo máy, 2022. Kinh nghiệm: 3 năm kỹ sư thiết kế khuôn mẫu tại nhà máy: thiết kế khuôn ép nhựa bằng SolidWorks và AutoCAD, lập bản vẽ kỹ thuật, tính toán dung sai, giám sát gia công CNC, kiểm tra chất lượng sản phẩm theo ISO 9001. Kỹ năng: SolidWorks, AutoCAD, CNC, đọc bản vẽ, dung sai lắp ghép, quản lý sản xuất."
+    },
+    {
+      "id": "non-accountant",
+      "label": "non_it",
+      "text": "Mục tiêu: Kế toán tổng hợp. Học vấn: Cử nhân Kế toán, 2021. Kinh nghiệm: 4 năm kế toán tại công ty xây dựng: hạch toán chứng từ, lập báo cáo tài chính, quyết toán thuế GTGT và TNDN, đối chiếu công nợ, sử dụng phần mềm MISA và Excel. Chứng chỉ: kế toán trưởng. Kỹ năng: hạch toán, báo cáo tài chính, thuế, MISA, Excel, công nợ."
+    },
+    {
+      "id": "non-marketing",
+      "label": "non_it",
+      "text": "Mục tiêu: Chuyên viên Marketing. Học vấn: Cử nhân Quản trị kinh doanh, 2022. Kinh nghiệm: 2 năm marketing tại công ty mỹ phẩm: lên kế hoạch chiến dịch quảng cáo Facebook Ads và TikTok, viết nội dung, tổ chức sự kiện ra mắt sản phẩm, quản lý ngân sách, làm việc với KOL. Kỹ năng: content marketing, Facebook Ads, TikTok, Canva, lập kế hoạch truyền thông, giao tiếp."
+    },
+    {
+      "id": "non-nurse",
+      "label": "non_it",
+      "text": "Mục tiêu: Điều dưỡng viên. Học vấn: Cử nhân Điều dưỡng, Đại học Y Dược, 2020. Kinh nghiệm: 5 năm điều dưỡng khoa Nội tại bệnh viện: chăm sóc bệnh nhân, theo dõi dấu hiệu sinh tồn, thực hiện y lệnh, tiêm truyền, ghi hồ sơ bệnh án, hướng dẫn người nhà. Chứng chỉ hành nghề điều dưỡng. Kỹ năng: chăm sóc bệnh nhân, sơ cấp cứu, giao tiếp, làm việc ca."
+    },
+    {
+      "id": "border-embedded",
+      "label": "borderline",
+      "text": "Mục tiêu: Kỹ sư phần mềm nhúng. Học vấn: Kỹ sư Điện tử viễn thông, 2023. Kinh nghiệm: 1.5 năm kỹ sư nhúng: lập trình vi điều khiển STM32 bằng C, giao tiếp UART, SPI, I2C, viết driver cảm biến, dùng FreeRTOS, debug bằng oscilloscope, thiết kế mạch PCB bằng Altium. Kỹ năng: C, C++, STM32, FreeRTOS, embedded Linux, Altium, Git."
+    },
+    {
+      "id": "border-mech-python",
+      "label": "borderline",
+      "text": "Mục tiêu: chuyển sang làm dữ liệu. Học vấn: Kỹ sư Cơ khí, 2021. Kinh nghiệm: 3 năm kỹ sư cơ khí tại nhà máy, thiết kế bằng SolidWorks; tự học Python và SQL, viết script Python tự động hoá báo cáo sản xuất, làm dashboard Excel theo dõi năng suất. Khoá học: Google Data Analytics. Kỹ năng: SolidWorks, AutoCAD, Python cơ bản, SQL cơ bản, Excel."
+    }
+  ]
+}

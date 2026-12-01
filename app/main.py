@@ -18,6 +18,7 @@ from app.db.session import get_db
 from app.retrieval.qdrant import build_qdrant_client
 from app.retrieval.reranker import cross_encoder_warmup
 from app.schemas.system import ReadinessResponse
+from app.tracing import flush_tracing
 
 logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s %(message)s")
 
@@ -27,6 +28,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     # Start loading the local reranker now, not on the first reranked request.
     cross_encoder_warmup.start(get_settings())
     yield
+    flush_tracing(get_settings())
 
 
 app = FastAPI(title="AI Career Intelligence Platform", version="0.1.0", lifespan=lifespan)

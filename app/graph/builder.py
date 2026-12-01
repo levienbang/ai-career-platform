@@ -4,6 +4,7 @@ from time import perf_counter
 from typing import Any, Literal, Protocol
 
 from langchain_core.callbacks import BaseCallbackHandler
+from langchain_core.runnables.config import var_child_runnable_config
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
@@ -193,9 +194,13 @@ class CareerAgent:
 
     def invoke(self, question: str) -> AgentRunResult:
         started_at = perf_counter()
+        # Called as the chat's tool, the run already carries the chat's tracing callbacks;
+        # adding this agent's own would record every model call twice.
+        parent = var_child_runnable_config.get() or {}
+        callbacks = None if parent.get("callbacks") else self.callbacks
         state: dict[str, Any] = self.graph.invoke(
             {"question": question, "errors": [], "retry_count": 0},
-            config={"recursion_limit": 8, "callbacks": self.callbacks},
+            config={"recursion_limit": 8, "callbacks": callbacks, "run_name": "career_agent"},
         )
         return AgentRunResult(
             question=question,

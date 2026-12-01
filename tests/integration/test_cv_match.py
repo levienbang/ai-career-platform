@@ -115,3 +115,22 @@ def test_cv_match_api_success_validation_and_index_error(client, db_session, tax
         assert "index jobs first" in failed.json()["detail"]
     finally:
         app.dependency_overrides.pop(get_cv_match_service, None)
+
+
+def test_cv_with_too_few_platform_skills_gets_no_jobs(db_session, taxonomy):
+    class NoSearch:
+        def search(self, query, *, limit):
+            raise AssertionError("the gate runs before any embedding call")
+
+    job = Job(title="AI", description="Python", content_hash="9" * 64)
+    job.skills.append(JobSkill(skill=taxonomy["Python"], requirement_type=RequirementType.REQUIRED))
+    db_session.add(job)
+    db_session.commit()
+
+    report = CVMatchService(
+        db_session, FakeLoader(), FakeExtractor(), NoSearch(), Settings(cv_match_min_skills=3)
+    ).invoke(b"%PDF-test", limit=3, max_pages=5)
+
+    assert report.jobs == []
+    assert [item.skill for item in report.recognized_skills] == ["Python"]
+    assert "at least 3" in report.notice
