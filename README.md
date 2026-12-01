@@ -108,7 +108,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    PDF[CV PDF in the chat] --> T[Docling: PDF → text]
+    PDF[CV PDF in the chat] --> T[pdfium: text layer<br/>Gemini OCR if scanned]
     T --> X[DeepSeek: skills with a verbatim quote,<br/>years, desired roles, cities if stated]
     X --> SK[Map skills to the job taxonomy<br/>fewer than 3 → not saved]
     SK --> DB[(user_profiles)]
@@ -199,7 +199,8 @@ uv run python -m evaluation.evaluate_real_data      # dry-run; --run compares al
 uv run python -m evaluation.evaluate_judge          # dry-run; --run = 54 DeepSeek calls, then cached
 ```
 
-Scanned CVs: when Docling finds no text layer, a Gemini vision model (`CV_OCR_MODEL`, same key as
+PDF text comes from the PDF's own text layer (pypdfium2, no model). Scanned CVs: when it has
+no text layer (under 50 characters), a Gemini vision model (`CV_OCR_MODEL`, same key as
 the embeddings) transcribes the PDF, then extraction and the evidence check run as usual.
 
 API docs: <http://localhost:8000/docs>. Real jobs come from the
@@ -213,7 +214,7 @@ API docs: <http://localhost:8000/docs>. Real jobs come from the
 |---|---|
 | API | FastAPI, Pydantic, SQLAlchemy, Alembic |
 | Data | PostgreSQL 17, Qdrant |
-| AI | DeepSeek (`deepseek-v4-flash`) via LangChain, Google `gemini-embedding-001`, LangGraph, Docling, sqlglot; optional local `BAAI/bge-reranker-v2-m3` (sentence-transformers), pyvi, Gemini OCR for scanned CVs |
+| AI | DeepSeek (`deepseek-v4-flash`) via LangChain, Google `gemini-embedding-001`, LangGraph, pypdfium2, sqlglot; optional local `BAAI/bge-reranker-v2-m3` (sentence-transformers), pyvi, Gemini OCR for scanned CVs |
 | UI | Chainlit (chat history in SQLite) |
 | Ops | Docker Compose, uv, Ruff, Pytest, GitHub Actions |
 

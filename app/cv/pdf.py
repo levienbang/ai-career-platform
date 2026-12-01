@@ -1,10 +1,7 @@
-import html
-import re
-from io import BytesIO
 from typing import Protocol
 
-# Docling renders a picture with no text layer (a scanned page) as this comment.
-_MARKDOWN_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+# A text layer shorter than this (e.g. only a name stamped on a scanned page) counts as no text.
+MIN_TEXT_CHARS = 50
 
 
 class CVPDFError(ValueError):
@@ -15,41 +12,50 @@ class EmptyPDFTextError(CVPDFError):
     """The PDF parsed fine but has no text layer, e.g. a scanned CV."""
 
 
-class PDFParserUnavailableError(RuntimeError):
-    pass
-
-
 class PDFTextLoader(Protocol):
     def load(self, content: bytes, *, max_pages: int) -> str: ...
 
 
-def markdown_to_text(markdown: str) -> str:
-    """Docling escapes HTML entities (``&`` becomes ``&amp;``); evidence checks need raw text."""
-    return html.unescape(_MARKDOWN_COMMENT.sub("", markdown)).strip()
+def _open_pdf(content: bytes):
+    import pypdfium2
+
+    try:
+        return pypdfium2.PdfDocument(content)
+    except Exception as error:
+        raise CVPDFError("PDF is invalid or unreadable") from error
 
 
-class DoclingPDFTextLoader:
+def page_count(content: bytes) -> int:
+    document = _open_pdf(content)
+    try:
+        return len(document)
+    finally:
+        document.close()
+
+
+class PdfiumTextLoader:
+    """Read the PDF's own text layer with pdfium: no model, no network, about 0 s."""
+
     def load(self, content: bytes, *, max_pages: int) -> str:
+        document = _open_pdf(content)
         try:
-            from docling.datamodel.base_models import DocumentStream, InputFormat
-            from docling.document_converter import DocumentConverter, NativePdfFormatOption
-        except ImportError as error:
-            raise PDFParserUnavailableError("Docling PDF parser is unavailable") from error
-
-        try:
-            converter = DocumentConverter(
-                allowed_formats=[InputFormat.PDF],
-                format_options={InputFormat.PDF: NativePdfFormatOption()},
-            )
-            result = converter.convert(
-                DocumentStream(name="cv.pdf", stream=BytesIO(content)),
-                max_num_pages=max_pages,
-                max_file_size=len(content),
-            )
-            text = markdown_to_text(result.document.export_to_markdown())
+            if len(document) > max_pages:
+                raise CVPDFError("PDF exceeds the page limit")
+            pages = []
+            for page in document:
+                textpage = page.get_textpage()
+                pages.append(textpage.get_text_range())
+                textpage.close()
+                page.close()
+        except CVPDFError:
+            raise
         except Exception as error:
-            raise CVPDFError("PDF is invalid, unreadable, or exceeds the page limit") from error
-        if not text:
+            raise CVPDFError("PDF is invalid or unreadable") from error
+        finally:
+            document.close()
+        # pdfium ends lines with CRLF and pads with NUL; evidence checks need plain text.
+        text = "\n\n".join(pages).replace("\r\n", "\n").replace("\x00", "").strip()
+        if len("".join(text.split())) < MIN_TEXT_CHARS:
             raise EmptyPDFTextError("PDF has no extractable text")
         return text
 
@@ -79,20 +85,8 @@ class GeminiOCRPDFTextLoader:
         self._api_key = api_key
         self._settings = settings  # for tracing: model, tokens and latency only
 
-    def _page_count(self, content: bytes) -> int:
-        import pypdfium2
-
-        try:
-            document = pypdfium2.PdfDocument(content)
-        except Exception as error:
-            raise CVPDFError("PDF is invalid or unreadable") from error
-        try:
-            return len(document)
-        finally:
-            document.close()
-
     def load(self, content: bytes, *, max_pages: int) -> str:
-        if self._page_count(content) > max_pages:
+        if page_count(content) > max_pages:
             raise CVPDFError("PDF exceeds the page limit")
         from google.genai import types
 
@@ -152,14 +146,11 @@ class OCRFallbackPDFTextLoader:
         except EmptyPDFTextError:
             if self.ocr is None:
                 raise
-            try:
-                return self.ocr.load(content, max_pages=max_pages)
-            except PDFParserUnavailableError as error:
-                raise EmptyPDFTextError("PDF has no extractable text") from error
+            return self.ocr.load(content, max_pages=max_pages)
 
 
 def build_cv_pdf_loader(settings) -> PDFTextLoader:
-    """Docling for the text layer; Gemini OCR for a scanned PDF when enabled and keyed."""
+    """pdfium for the text layer; Gemini OCR for a scanned PDF when enabled and keyed."""
     key = settings.embedding_api_key.get_secret_value() if settings.embedding_api_key else ""
     ocr = (
         GeminiOCRPDFTextLoader(
@@ -171,7 +162,7 @@ def build_cv_pdf_loader(settings) -> PDFTextLoader:
         if settings.cv_ocr_enabled and key
         else None
     )
-    return OCRFallbackPDFTextLoader(DoclingPDFTextLoader(), ocr)
+    return OCRFallbackPDFTextLoader(PdfiumTextLoader(), ocr)
 
 
 def validate_cv_pdf(content: bytes, *, filename: str, content_type: str, max_bytes: int) -> None:

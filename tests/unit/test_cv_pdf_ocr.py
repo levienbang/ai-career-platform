@@ -1,4 +1,3 @@
-from io import BytesIO
 from types import SimpleNamespace
 
 import pytest
@@ -7,13 +6,11 @@ from pydantic import SecretStr
 from app.config import Settings
 from app.cv.pdf import (
     CVPDFError,
-    DoclingPDFTextLoader,
     EmptyPDFTextError,
     GeminiOCRPDFTextLoader,
     OCRFallbackPDFTextLoader,
-    PDFParserUnavailableError,
+    PdfiumTextLoader,
     build_cv_pdf_loader,
-    markdown_to_text,
 )
 
 
@@ -27,11 +24,6 @@ class StubLoader:
         if isinstance(self.result, Exception):
             raise self.result
         return self.result
-
-
-def test_docling_image_placeholder_counts_as_no_text() -> None:
-    assert markdown_to_text("<!-- image -->") == ""
-    assert markdown_to_text("# CV\n<!-- image -->\nPython") == "# CV\n\nPython"
 
 
 def test_text_layer_is_used_without_ocr() -> None:
@@ -59,15 +51,6 @@ def test_invalid_pdf_never_reaches_ocr() -> None:
     assert ocr.calls == 0
 
 
-def test_unavailable_ocr_keeps_the_no_text_error() -> None:
-    loader = OCRFallbackPDFTextLoader(
-        StubLoader(EmptyPDFTextError("empty")), StubLoader(PDFParserUnavailableError("no mac"))
-    )
-
-    with pytest.raises(EmptyPDFTextError, match="no extractable text"):
-        loader.load(b"%PDF-", max_pages=5)
-
-
 def test_disabled_or_unkeyed_ocr_keeps_the_no_text_error() -> None:
     keyed = SecretStr("k")
     assert build_cv_pdf_loader(Settings(_env_file=None, embedding_api_key=keyed)).ocr
@@ -82,13 +65,58 @@ def test_disabled_or_unkeyed_ocr_keeps_the_no_text_error() -> None:
             loader.load(b"%PDF-", max_pages=5)
 
 
-def _scanned_pdf(pages: int = 1) -> bytes:
-    from PIL import Image
+def _pdf(*page_texts: str) -> bytes:
+    """A real PDF with one page per text; an empty text is a page with no text layer."""
+    import io
 
-    images = [Image.new("RGB", (300, 200), "white") for _ in range(pages)]
-    buffer = BytesIO()
-    images[0].save(buffer, "PDF", save_all=True, append_images=images[1:])
-    return buffer.getvalue()
+    import pypdfium2
+    import pypdfium2.raw as pdfium_c
+
+    document = pypdfium2.PdfDocument.new()
+    font = pdfium_c.FPDFText_LoadStandardFont(document.raw, b"Helvetica")
+    for text in page_texts:
+        page = document.new_page(300, 200)
+        if text:
+            obj = pdfium_c.FPDFPageObj_NewTextObj(document.raw, b"Helvetica", 10)
+            encoded = (text + "\x00").encode("utf-16-le")
+            buffer = (pdfium_c.FPDF_WCHAR * (len(encoded) // 2)).from_buffer_copy(encoded)
+            pdfium_c.FPDFText_SetText(obj, buffer)
+            pdfium_c.FPDFPageObj_Transform(obj, 1, 0, 0, 1, 10, 100)
+            pdfium_c.FPDFPage_InsertObject(page.raw, obj)
+            pdfium_c.FPDFPage_GenerateContent(page.raw)
+        page.close()
+    del font
+    out = io.BytesIO()
+    document.save(out)
+    document.close()
+    return out.getvalue()
+
+
+def _scanned_pdf(pages: int = 1) -> bytes:
+    return _pdf(*[""] * pages)
+
+
+CV_LINE = "Backend developer: Python, Docker, PostgreSQL & FastAPI in production"
+
+
+def test_pdfium_reads_the_text_layer_of_every_page() -> None:
+    text = PdfiumTextLoader().load(_pdf(CV_LINE, "Skills: Kubernetes"), max_pages=5)
+
+    assert CV_LINE in text and "Kubernetes" in text
+    assert "\r" not in text and "\x00" not in text
+
+
+def test_pdfium_treats_a_scan_or_a_few_stamped_words_as_no_text() -> None:
+    for content in (_scanned_pdf(), _pdf("Nguyen Van A")):
+        with pytest.raises(EmptyPDFTextError):
+            PdfiumTextLoader().load(content, max_pages=5)
+
+
+def test_pdfium_rejects_broken_pdfs_and_the_page_limit() -> None:
+    with pytest.raises(CVPDFError, match="invalid"):
+        PdfiumTextLoader().load(b"%PDF-broken", max_pages=5)
+    with pytest.raises(CVPDFError, match="page limit"):
+        PdfiumTextLoader().load(_pdf(CV_LINE, CV_LINE, CV_LINE), max_pages=2)
 
 
 class FakeGemini:
@@ -115,10 +143,8 @@ def test_scanned_pdf_is_sent_to_gemini_as_one_pdf() -> None:
     content = _scanned_pdf()
 
     with pytest.raises(EmptyPDFTextError):
-        DoclingPDFTextLoader().load(content, max_pages=5)
-    text = OCRFallbackPDFTextLoader(DoclingPDFTextLoader(), _gemini(client)).load(
-        content, max_pages=5
-    )
+        PdfiumTextLoader().load(content, max_pages=5)
+    text = OCRFallbackPDFTextLoader(PdfiumTextLoader(), _gemini(client)).load(content, max_pages=5)
 
     assert text == "NGUYỄN VĂN A\nKỹ năng: Python, Docker"
     request = client.requests[0]

@@ -10,7 +10,6 @@ from app.config import Settings, get_settings
 from app.cv.extractor import CVExtractorError, LangChainCVExtractor
 from app.cv.pdf import (
     CVPDFError,
-    PDFParserUnavailableError,
     build_cv_pdf_loader,
     validate_cv_pdf,
 )
@@ -63,7 +62,7 @@ async def save_cv_profile(
     except CVPDFError as error:
         code = 413 if len(content) > settings.max_cv_bytes else 400
         raise HTTPException(status_code=code, detail=str(error)) from error
-    except (CVExtractorError, PDFParserUnavailableError) as error:
+    except CVExtractorError as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
 
 
