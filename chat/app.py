@@ -381,37 +381,27 @@ async def _waiting():
 
 async def _ask_agent(text: str) -> None:
     history = chat_history(cl.user_session.get("history") or [])
-    # One parent step for the whole turn: it spins while the API works, then lists the
-    # data lookups the chat model made (route, SQL) as child steps.
-    async with _waiting(), cl.Step(name="Trợ lý", type="run") as turn:
-        turn.input = text
+    # No wrapper step around the turn: the wait line covers the wait, and only the
+    # lookups the chat model made (profile tools, route, SQL) show up as steps.
+    async with _waiting():
         data, error = await api.chat(text, history, _user_id())
-        if data:
-            for run in data.get("profile_runs") or []:
-                async with cl.Step(name="Theo hồ sơ", type="tool") as step:
-                    step.input = f"{run['tool']} {run.get('args') or {}}"
-                    found = len(run.get("matches") or run.get("gaps") or [])
-                    changed = "; ".join(run.get("changes") or [])
-                    step.output = changed or run.get("notice") or f"{found} kết quả"
-            runs = data.get("tool_runs") or []
-            for run in runs:
-                async with cl.Step(name="Tra dữ liệu", type="tool") as step:
-                    step.input = run["question"]
-                    repairs = run.get("sql_repairs") or 0
-                    fixed = f" · sửa SQL {repairs} lần" if repairs else ""
-                    seconds = run.get("latency_ms", 0) / 1000
-                    step.output = f"route: {run['route']}{fixed} · {seconds:.1f}s"
-                if run.get("sql_result"):
-                    async with cl.Step(name="SQL do LLM viết", type="tool", language="sql") as step:
-                        step.output = run["sql_result"]["sql"]
-            count = len(runs) + len(data.get("profile_runs") or [])
-            lookups = f"{count} lần tra dữ liệu" if count else "trả lời trực tiếp"
-            turn.output = (
-                f"{lookups} · {data.get('llm_calls', 0)} lượt gọi model · "
-                f"{data.get('latency_ms', 0) / 1000:.1f}s"
-            )
-        else:
-            turn.output = error
+    if data:
+        for run in data.get("profile_runs") or []:
+            async with cl.Step(name="Theo hồ sơ", type="tool") as step:
+                step.input = f"{run['tool']} {run.get('args') or {}}"
+                found = len(run.get("matches") or run.get("gaps") or [])
+                changed = "; ".join(run.get("changes") or [])
+                step.output = changed or run.get("notice") or f"{found} kết quả"
+        for run in data.get("tool_runs") or []:
+            async with cl.Step(name="Tra dữ liệu", type="tool") as step:
+                step.input = run["question"]
+                repairs = run.get("sql_repairs") or 0
+                fixed = f" · sửa SQL {repairs} lần" if repairs else ""
+                seconds = run.get("latency_ms", 0) / 1000
+                step.output = f"route: {run['route']}{fixed} · {seconds:.1f}s"
+            if run.get("sql_result"):
+                async with cl.Step(name="SQL do LLM viết", type="tool", language="sql") as step:
+                    step.output = run["sql_result"]["sql"]
     if error:
         await _say(f"❌ {error}")
         return
