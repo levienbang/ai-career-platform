@@ -33,7 +33,7 @@ of cost and latency.
 
 <sub>Diagram source: [`docs/images/architecture.html`](docs/images/architecture.html) (HTML + inline SVG logos, rendered with headless Chrome).</sub>
 
-![The chat answers an internship job count question with the SQL the LLM wrote and the result table](docs/images/chat-sql.png)
+![The chat answers an internship job count question with the SQL the LLM wrote and the result table](docs/images/chat-sql-chainlit.png)
 
 *"Có bao nhiêu job thực tập?": the agent looks it up, shows the SQL the LLM wrote, and answers from the result row.*
 
@@ -51,11 +51,11 @@ of cost and latency.
 
 All of it is available through a FastAPI backend (`/docs`) and a **ChatGPT-style chat (Chainlit)** with admin buttons for stats, skill review, indexing and imports.
 
-![A paraphrased mobile development question returns Android jobs with rerank scores](docs/images/chat-search.png)
+![A paraphrased mobile development question returns Android jobs with rerank scores](docs/images/chat-search-chainlit.png)
 
 *A question that describes Google’s phone operating system without naming it returns Android jobs, reranked by DeepSeek.*
 
-![Jobs matched to a saved CV profile with fit scores, matched and missing skills](docs/images/cv-match.png)
+![Jobs matched to a saved CV profile with fit scores, matched and missing skills](docs/images/cv-match-chainlit.png)
 
 *After a fictional CV is uploaded once, the agent calls `match_my_cv`: jobs ranked by fit with matched and missing required skills.*
 
@@ -204,7 +204,7 @@ the embeddings) transcribes the PDF, then extraction and the evidence check run 
 API docs: <http://localhost:8000/docs>. Real jobs come from the
 [pipeline repo](https://github.com/levienbang/Job-Data-Engineering-Pipeline) via `POST /jobs/import`.
 
-<img src="docs/images/api-docs.png" width="700" alt="Swagger API documentation: jobs import, search index, agent chat, profile and admin endpoints">
+<img src="docs/images/api-docs-v2.png" width="700" alt="Swagger API documentation: jobs import, search index, agent chat, profile and admin endpoints">
 
 ## Tech stack
 
