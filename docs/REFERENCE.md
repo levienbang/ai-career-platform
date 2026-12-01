@@ -337,6 +337,10 @@ hand, since LangChain callbacks do not see them): `cv_ocr` with token usage and 
 `embed_query` / `embed_documents` with call count and characters (LangChain returns no
 embedding token counts). These record model, usage, latency and error type only, never the
 input or output, so neither a CV nor a query is sent. `embed_query` nests in the chat turn.
+A CV upload is one `profile_cv` trace with a timed span per step. Measured: a text CV takes
+2.6 s (Docling ~0 s once warm, about 2 s on the first upload after the API starts; DeepSeek
+extraction 2.4 s), a scanned CV 3.2 s (Gemini OCR 1.2 s, extraction 1.7 s). Extraction is the
+slow step; Docling caches its pipeline itself, so reusing a converter would not help.
 
 Needs `langfuse>=5.2`: Langfuse Cloud removed its v3 APIs on 2026-11-16 and silently drops
 spans from the 3.x SDK (the export still answers 200). Read data back with

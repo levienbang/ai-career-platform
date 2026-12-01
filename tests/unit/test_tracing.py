@@ -140,3 +140,14 @@ def test_traced_generation_is_a_no_op_without_keys():
 
     with traced_generation(Settings(_env_file=None), "embed_query", "m") as trace:
         trace.usage(input=5)  # nothing to send to
+
+
+def test_traced_span_times_a_step_without_a_model(monkeypatch):
+    from app.tracing import traced_span
+
+    settings, started, _ = _traced(monkeypatch)
+
+    with traced_span(settings, "pdf_text"):
+        pass
+
+    assert started == [{"name": "pdf_text", "as_type": "span", "metadata": None}]

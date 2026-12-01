@@ -100,13 +100,9 @@ class GenerationTrace:
 
 
 @contextmanager
-def traced_generation(
-    settings: Settings, name: str, model: str, **metadata: object
+def _traced(
+    settings: Settings, name: str, as_type: str, model: str | None, metadata: dict
 ) -> Iterator[GenerationTrace]:
-    """A Langfuse generation for a model call LangChain callbacks do not see (the Gemini SDK,
-    embeddings): name, model, latency, token usage, error type. Input and output are never
-    sent, so a CV or a query does not leave for the tracer. A no-op without Langfuse keys;
-    inside a traced chat turn it nests under it."""
     if not langfuse_enabled(settings):
         yield GenerationTrace()
         return
@@ -116,16 +112,31 @@ def traced_generation(
             settings.langfuse_secret_key.get_secret_value(),
             settings.langfuse_host,
         )
-        observation = client.start_as_current_observation(
-            name=name, as_type="generation", model=model, metadata=metadata or None
-        )
+        fields: dict = {"name": name, "as_type": as_type}
+        if model is not None:
+            fields["model"] = model
+        fields["metadata"] = metadata or None
+        observation = client.start_as_current_observation(**fields)
     except Exception as error:  # tracing must never break a request
-        logger.warning("Langfuse generation disabled (%s)", type(error).__name__)
+        logger.warning("Langfuse %s disabled (%s)", as_type, type(error).__name__)
         yield GenerationTrace()
         return
-    with observation as generation:
+    with observation as traced:
         try:
-            yield GenerationTrace(generation)
+            yield GenerationTrace(traced)
         except Exception as error:
-            generation.update(level="ERROR", status_message=type(error).__name__)
+            traced.update(level="ERROR", status_message=type(error).__name__)
             raise
+
+
+def traced_generation(settings: Settings, name: str, model: str, **metadata: object):
+    """A Langfuse generation for a model call LangChain callbacks do not see (the Gemini SDK,
+    embeddings): name, model, latency, token usage, error type. Input and output are never
+    sent, so a CV or a query does not leave for the tracer. A no-op without Langfuse keys;
+    inside a traced chat turn it nests under it."""
+    return _traced(settings, name, "generation", model, metadata)
+
+
+def traced_span(settings: Settings, name: str, **metadata: object):
+    """A timed Langfuse span around a step (name, duration, error type; no content)."""
+    return _traced(settings, name, "span", None, metadata)

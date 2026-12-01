@@ -21,6 +21,7 @@ from app.db.repositories import JobRepository
 from app.retrieval.types import SearchHit
 from app.schemas.cv import CVExtraction, CVMatchedJob
 from app.schemas.profile import ProfileSaveResult, ProfileSkill, ProfileToolRun, UserProfileOut
+from app.tracing import traced_span
 
 SUMMARY_CHARS = 500
 # Dense hits read for semantic similarity; jobs outside them score 0 on that part.
@@ -135,9 +136,14 @@ class ProfileService:
         extractor: CVExtractor,
         max_pages: int,
     ) -> ProfileSaveResult:
-        cv_text = loader.load(content, max_pages=max_pages)
-        extracted = extractor.extract(cv_text)
-        recognized, _ = recognize_cv_skills(self.session, extracted, cv_text)
+        # One trace per upload with a timed span per step (no CV content is sent).
+        with traced_span(self.settings, "profile_cv"):
+            with traced_span(self.settings, "pdf_text"):
+                cv_text = loader.load(content, max_pages=max_pages)
+            with traced_span(self.settings, "cv_extract"):
+                extracted = extractor.extract(cv_text)
+            with traced_span(self.settings, "recognize_skills"):
+                recognized, _ = recognize_cv_skills(self.session, extracted, cv_text)
         names = sorted(item.skill for item in recognized.values())
         minimum = self.settings.cv_match_min_skills
         if len(recognized) < minimum:
