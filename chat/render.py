@@ -89,8 +89,10 @@ def context_note(data: dict[str, Any]) -> str:
 
 
 def profile_tables(run: dict[str, Any]) -> list[str]:
-    """Tables for a match_my_cv or skill_gap_for run in a chat turn."""
+    """Tables for a match_my_cv or skill_gap_for run, or the changes update_profile made."""
     parts = []
+    if run.get("changes"):
+        parts.append("**Đã cập nhật hồ sơ:** " + "; ".join(run["changes"]))
     if run.get("notice"):
         parts.append(f"_{run['notice']}_")
     if run.get("matches"):

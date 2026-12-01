@@ -61,7 +61,9 @@
         "moi ra truong",
         "0 nam",
         "khong yeu cau kinh nghiem",
-        "it kinh nghiem"
+        "it kinh nghiem",
+        "moi bat dau",
+        "moi tot nghiep"
       ]
     ]
   },
@@ -313,6 +315,10 @@
         "remote",
         "tu xa"
       ]
+    ],
+    "accept_tools": [
+      "query_job_data",
+      "update_profile"
     ]
   },
   {
@@ -406,6 +412,107 @@
     "expect_tool": false,
     "accept_tools": [
       null,
+      "match_my_cv"
+    ]
+  },
+  {
+    "id": "update-skill",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "em mới học xong Kubernetes",
+    "expect_tool": false,
+    "expect_tool_name": "update_profile",
+    "expect_args": {
+      "add_skills": [
+        "kubernetes",
+        "k8s"
+      ]
+    }
+  },
+  {
+    "id": "update-role-city",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "giờ em muốn chuyển sang làm DevOps ở Hà Nội",
+    "expect_tool": false,
+    "expect_tool_name": "update_profile",
+    "expect_args": {
+      "desired_roles": [
+        "devops"
+      ],
+      "locations": [
+        "ha noi",
+        "hn",
+        "hanoi"
+      ]
+    }
+  },
+  {
+    "id": "update-years",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "em đã có 3 năm kinh nghiệm rồi nha",
+    "expect_tool": false,
+    "expect_tool_name": "update_profile",
+    "expect_args": {
+      "years_experience": 3
+    }
+  },
+  {
+    "id": "update-remove",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "bỏ Docker khỏi hồ sơ giúp em, em không dùng nữa",
+    "expect_tool": false,
+    "expect_tool_name": "update_profile",
+    "expect_args": {
+      "remove_skills": [
+        "docker"
+      ]
+    }
+  },
+  {
+    "id": "update-then-match",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "em mới học React, giờ có job nào hợp em không?",
+    "expect_tool": false,
+    "expect_tool_name": "update_profile",
+    "expect_args": {
+      "add_skills": [
+        "react"
+      ]
+    }
+  },
+  {
+    "id": "update-no-profile",
+    "message": "em biết Python, Docker và SQL",
+    "expect_tool": false,
+    "expect_tool_name": "update_profile",
+    "expect_args": {
+      "add_skills": [
+        "python"
+      ]
+    }
+  },
+  {
+    "id": "no-update-question",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "job DevOps có cần Kubernetes không?",
+    "expect_tool": true,
+    "must_contain": [
+      [
+        "devops"
+      ],
+      [
+        "kubernetes",
+        "k8s"
+      ]
+    ]
+  },
+  {
+    "id": "no-update-advice",
+    "profile": "The user has a saved profile (updated 2026-12-01): skills: Docker, FastAPI, PostgreSQL, Python, SQL; 1 years of experience; wants: Backend Developer; locations: Hồ Chí Minh.",
+    "message": "em có nên học Golang không?",
+    "expect_tool": false,
+    "accept_tools": [
+      null,
+      "query_job_data",
       "match_my_cv"
     ]
   }

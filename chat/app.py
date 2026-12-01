@@ -148,7 +148,8 @@ async def _ask_agent(text: str) -> None:
                 async with cl.Step(name="Theo hồ sơ", type="tool") as step:
                     step.input = f"{run['tool']} {run.get('args') or {}}"
                     found = len(run.get("matches") or run.get("gaps") or [])
-                    step.output = run.get("notice") or f"{found} kết quả"
+                    changed = "; ".join(run.get("changes") or [])
+                    step.output = changed or run.get("notice") or f"{found} kết quả"
             runs = data.get("tool_runs") or []
             for run in runs:
                 async with cl.Step(name="Tra dữ liệu", type="tool") as step:
@@ -209,7 +210,10 @@ async def _show_profile() -> None:
             {
                 "saved": True,
                 "profile": data,
-                "recognized_skills": [item["skill"] for item in data.get("skills", [])],
+                "recognized_skills": [
+                    item["skill"] + (" (chat)" if item.get("source") == "chat" else "")
+                    for item in data.get("skills", [])
+                ],
             },
             "hồ sơ đã lưu",
         )

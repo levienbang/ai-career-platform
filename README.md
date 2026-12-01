@@ -31,6 +31,7 @@ questions in natural language with safe SQL, and scores a CV against every job.
 | **Search in plain words** | Keyword (BM25) + vector search, fused with RRF, optional LLM reranking | *"lập trình ứng dụng cho điện thoại chạy hệ điều hành của Google"* → Android jobs |
 | **Drop a CV (PDF) once** | Extracts skills with evidence and saves them as your profile; later chats use it without a new upload | *"Hôm nay có job mới nào hợp em ở HCM?"* → jobs ranked by meaning **and** skill fit |
 | **Check a skill gap** | Compares your saved profile with the jobs you name | *"Em còn thiếu skill gì cho job 12?"* → missing required / preferred skills |
+| **Tell it about yourself** | The chat model decides to update your profile (skills, role, city, years) and says what changed | *"Em mới học Kubernetes, giờ muốn làm DevOps"* → profile updated, then matched |
 
 All of it is available through a FastAPI backend (`/docs`) and a **ChatGPT-style chat (Chainlit)** with admin buttons for stats, skill review, indexing and imports.
 
@@ -113,6 +114,8 @@ flowchart LR
     X --> SK[Map skills to the job taxonomy<br/>fewer than 3 → not saved]
     SK --> DB[(user_profiles)]
     Q["Chat: job nào hợp em ở HCM?"] --> M[match_my_cv tool]
+    U["Chat: em mới học Kubernetes"] --> UP[update_profile tool<br/>LLM decides · source = chat]
+    UP --> DB
     DB --> M
     M --> S["Score = 0.6 × meaning + 0.4 × skill fit<br/>filters: city, jobs added in N days"]
     S --> OUT[Ranked jobs · matched / missing skills]

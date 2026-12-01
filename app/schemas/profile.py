@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -9,6 +10,8 @@ class ProfileSkill(BaseModel):
     skill_id: int
     skill: str
     evidence: str
+    # "cv": quoted from an uploaded CV and checked; "chat": the user said so in the chat.
+    source: Literal["cv", "chat"] = "cv"
 
 
 class UserProfileOut(BaseModel):
@@ -39,3 +42,6 @@ class ProfileToolRun(BaseModel):
     matches: list[CVMatchedJob] = Field(default_factory=list)
     gaps: list[JobGap] = Field(default_factory=list)
     notice: str | None = None
+    # update_profile: what changed, and skills the platform's jobs never ask for.
+    changes: list[str] = Field(default_factory=list)
+    rejected_skills: list[str] = Field(default_factory=list)

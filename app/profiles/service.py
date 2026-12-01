@@ -18,12 +18,14 @@ from app.cv.gap import compute_job_gap, recognize_cv_skills
 from app.cv.pdf import PDFTextLoader
 from app.db.models import Job, JobSkill, UserProfile
 from app.db.repositories import JobRepository
+from app.ingestion.normalizer import SkillNormalizer
 from app.retrieval.types import SearchHit
 from app.schemas.cv import CVExtraction, CVMatchedJob
 from app.schemas.profile import ProfileSaveResult, ProfileSkill, ProfileToolRun, UserProfileOut
 from app.tracing import traced_span
 
 SUMMARY_CHARS = 500
+CHAT_EVIDENCE = "Stated by the user in the chat"
 # Dense hits read for semantic similarity; jobs outside them score 0 on that part.
 SEMANTIC_POOL = 200
 # Jobs read from the database when a location or recency filter applies.
@@ -99,7 +101,10 @@ def to_out(profile: UserProfile) -> UserProfileOut:
 
 def profile_brief(profile: UserProfileOut) -> str:
     """One line for the chat's system prompt; fields the CV did not state are left out."""
-    parts = ["skills: " + ", ".join(item.skill for item in profile.skills)]
+    names = [
+        item.skill + (" (said in chat)" if item.source == "chat" else "") for item in profile.skills
+    ]
+    parts = ["skills: " + (", ".join(names) or "none yet")]
     if profile.years_experience is not None:
         parts.append(f"{profile.years_experience} years of experience")
     if profile.desired_roles:
@@ -157,11 +162,17 @@ class ProfileService:
                 ),
             )
         skills = [
-            {"skill_id": skill_id, "skill": item.skill, "evidence": item.evidence}
-            for skill_id, item in sorted(recognized.items(), key=lambda pair: pair[1].skill)
+            {"skill_id": skill_id, "skill": item.skill, "evidence": item.evidence, "source": "cv"}
+            for skill_id, item in recognized.items()
         ]
         profile = self.session.get(UserProfile, user_id) or UserProfile(user_id=user_id)
-        profile.skills = skills
+        # A new CV replaces what the old CV said, but keeps skills the user added in chat.
+        kept = [
+            item
+            for item in profile.skills or []
+            if item.get("source") == "chat" and item["skill_id"] not in recognized
+        ]
+        profile.skills = sorted([*skills, *kept], key=lambda item: item["skill"])
         profile.years_experience = extracted.years_experience
         profile.desired_roles = extracted.desired_roles
         profile.locations = extracted.locations
@@ -171,6 +182,99 @@ class ProfileService:
         self.session.add(profile)
         self.session.commit()
         return ProfileSaveResult(saved=True, profile=to_out(profile), recognized_skills=names)
+
+    def update(
+        self,
+        user_id: str,
+        *,
+        add_skills: list[str] = (),
+        remove_skills: list[str] = (),
+        desired_roles: list[str] | None = None,
+        locations: list[str] | None = None,
+        years_experience: int | None = None,
+    ) -> ProfileToolRun:
+        """Apply what the user said about themselves in the chat; creates the profile if
+        there is none. Skills are mapped to the taxonomy; names no job asks for are refused."""
+        args = {
+            key: value
+            for key, value in {
+                "add_skills": list(add_skills),
+                "remove_skills": list(remove_skills),
+                "desired_roles": desired_roles,
+                "locations": locations,
+                "years_experience": years_experience,
+            }.items()
+            if value not in (None, [])
+        }
+        profile = self.session.get(UserProfile, user_id)
+        created = profile is None
+        if created:
+            profile = UserProfile(user_id=user_id, skills=[], source="chat")
+        normalizer = SkillNormalizer(self.session)
+        market = set(self.session.scalars(select(JobSkill.skill_id).distinct()))
+        skills = [dict(item) for item in profile.skills or []]
+        changes: list[str] = []
+        rejected: list[str] = []
+        for name in remove_skills:
+            skill = normalizer.resolve(name)
+            wanted = skill.id if skill else None
+            before = len(skills)
+            skills = [
+                item
+                for item in skills
+                if item["skill_id"] != wanted and item["skill"].casefold() != name.casefold()
+            ]
+            if len(skills) < before:
+                changes.append(f"removed skill {skill.canonical_name if skill else name}")
+        have = {item["skill_id"] for item in skills}
+        for name in add_skills:
+            skill = normalizer.resolve(name)
+            if skill is None or skill.id not in market:
+                rejected.append(name)
+            elif skill.id not in have:
+                have.add(skill.id)
+                skills.append(
+                    {
+                        "skill_id": skill.id,
+                        "skill": skill.canonical_name,
+                        "evidence": CHAT_EVIDENCE,
+                        "source": "chat",
+                    }
+                )
+                changes.append(f"added skill {skill.canonical_name}")
+        if desired_roles is not None and desired_roles != list(profile.desired_roles or []):
+            profile.desired_roles = desired_roles
+            changes.append("desired roles: " + (", ".join(desired_roles) or "none"))
+        if locations is not None and locations != list(profile.locations or []):
+            profile.locations = locations
+            changes.append("locations: " + (", ".join(locations) or "none"))
+        if years_experience is not None and years_experience != profile.years_experience:
+            profile.years_experience = years_experience
+            changes.append(f"years of experience: {years_experience}")
+        notice = None
+        if rejected:
+            notice = "Not added (no job on the platform asks for it): " + ", ".join(rejected) + "."
+        if not changes:
+            self.session.rollback()
+            return ProfileToolRun(
+                tool="update_profile",
+                args=args,
+                rejected_skills=rejected,
+                notice=notice or "Nothing changed.",
+            )
+        profile.skills = sorted(skills, key=lambda item: item["skill"])
+        profile.updated_at = datetime.now(UTC)
+        self.session.add(profile)
+        self.session.commit()
+        if created:
+            changes.insert(0, "created a profile from the chat (no CV yet)")
+        return ProfileToolRun(
+            tool="update_profile",
+            args=args,
+            changes=changes,
+            rejected_skills=rejected,
+            notice=notice,
+        )
 
     def match(
         self,

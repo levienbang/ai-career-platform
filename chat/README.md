@@ -21,6 +21,7 @@ to show the admin buttons; every admin result shows them again. Buttons run at o
 |---|---|---|
 | Type a question | `POST /agent/chat` with the signed-in user and the last turns (`context.py`) | – |
 | Attach a CV (PDF) | `POST /profile/cv`: saved as the user's profile, then the chat finds fitting jobs (`match_my_cv`) | uploading the CV in every chat |
+| Say something about yourself ("em mới học K8s") | the chat model calls `update_profile`; the step shows what changed | uploading a new CV |
 | Type `hồ sơ` / `xoá hồ sơ` | `GET` / `DELETE /profile/{user}` | – |
 | Attach a job file (.json / .csv) | `POST /jobs/import` | uploading with curl |
 | **Thống kê** | `GET /admin/stats` | counting rows by hand |

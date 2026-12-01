@@ -53,7 +53,7 @@ LOOKUP_REMINDER = (
 )
 UNCHECKED_WARNING = "Câu trả lời có số liệu nhưng không tra dữ liệu ở lượt này."
 REMOVED_RESULT = "Result from an earlier turn, removed. Call the tool again for current data."
-PROFILE_TOOLS = ("match_my_cv", "skill_gap_for")
+PROFILE_TOOLS = ("match_my_cv", "skill_gap_for", "update_profile")
 NO_USER = "No signed-in user: profile tools are unavailable in this chat."
 PROFILE_FALLBACK = "Kết quả theo hồ sơ của bạn ở bên dưới."
 
@@ -82,6 +82,24 @@ class SkillGapQuery(BaseModel):
     job_ids: list[int] = Field(min_length=1, max_length=5, description="Job IDs to compare")
 
 
+class ProfileUpdate(BaseModel):
+    """Only what the user said about themselves in this message; omitted fields stay."""
+
+    add_skills: list[str] = Field(
+        default_factory=list, max_length=10, description="Skills the user says they have"
+    )
+    remove_skills: list[str] = Field(
+        default_factory=list, max_length=10, description="Skills the user says to drop"
+    )
+    desired_roles: list[str] | None = Field(
+        default=None, max_length=5, description="Roles the user now wants (replaces the list)"
+    )
+    locations: list[str] | None = Field(
+        default=None, max_length=5, description="Cities the user now wants (replaces the list)"
+    )
+    years_experience: int | None = Field(default=None, ge=0, le=50)
+
+
 class CareerAgentLike(Protocol):
     def invoke(self, question: str) -> AgentRunResult: ...
 
@@ -97,11 +115,13 @@ class ProfileToolsLike(Protocol):
 
     def gaps(self, job_ids: list[int]) -> ProfileToolRun: ...
 
+    def update(self, **changes: Any) -> ProfileToolRun: ...
+
 
 class ToolCallRecord(BaseModel):
     """A profile tool call an earlier assistant turn made; replayed without its result."""
 
-    name: Literal["match_my_cv", "skill_gap_for"]
+    name: Literal["match_my_cv", "skill_gap_for", "update_profile"]
     args: dict = Field(default_factory=dict)
 
 
@@ -177,6 +197,13 @@ def profile_tools() -> list[StructuredTool]:
             "Skills the user's saved profile has and lacks for the given job IDs.",
             SkillGapQuery,
         ),
+        _schema_tool(
+            "update_profile",
+            "Save what the user states about themselves (skills they have or dropped, "
+            "roles or cities they want, years of experience) to their profile. Not for "
+            "questions about jobs or skills.",
+            ProfileUpdate,
+        ),
     ]
 
 
@@ -184,6 +211,8 @@ def profile_evidence_json(run: ProfileToolRun) -> str:
     evidence: dict[str, Any] = {"tool": run.tool}
     if run.notice:
         evidence["notice"] = run.notice
+    if run.changes:
+        evidence["changes"] = run.changes
     if run.matches:
         evidence["jobs"] = [
             {
@@ -377,6 +406,8 @@ class CareerChatbot:
             return tools.match(
                 location=query.location, since_days=query.since_days, limit=query.limit
             )
+        if name == "update_profile":
+            return tools.update(**ProfileUpdate.model_validate(args).model_dump())
         return tools.gaps(SkillGapQuery.model_validate(args).job_ids)
 
     def _build_graph(self):

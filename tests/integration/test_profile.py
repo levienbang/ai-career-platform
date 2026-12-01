@@ -206,3 +206,73 @@ def test_profile_api_needs_the_service_key_when_configured(client, db_session, t
         app.dependency_overrides.pop(get_settings, None)
         app.dependency_overrides.pop(get_profile_service, None)
         app.dependency_overrides.pop(get_chatbot, None)
+
+
+def test_update_adds_platform_skills_from_chat_and_refuses_others(db_session, taxonomy):
+    _jobs(db_session, taxonomy)
+    service, _ = _save(db_session)
+
+    run = service.update("alice", add_skills=["FastAPI", "Excel", "python"])
+
+    assert run.changes == ["added skill FastAPI"]  # Python is already there from the CV
+    assert run.rejected_skills == ["Excel"] and "Excel" in run.notice
+    skills = {item.skill: item for item in service.get("alice").skills}
+    assert skills["FastAPI"].source == "chat" and skills["Python"].source == "cv"
+    assert "FastAPI (said in chat)" in profile_brief(service.get("alice"))
+
+
+def test_update_removes_skills_and_replaces_roles_cities_and_years(db_session, taxonomy):
+    _jobs(db_session, taxonomy)
+    service, _ = _save(db_session)
+
+    run = service.update(
+        "alice",
+        remove_skills=["Docker"],
+        desired_roles=["DevOps Engineer"],
+        locations=["Hà Nội"],
+        years_experience=3,
+    )
+
+    profile = service.get("alice")
+    assert run.changes == [
+        "removed skill Docker",
+        "desired roles: DevOps Engineer",
+        "locations: Hà Nội",
+        "years of experience: 3",
+    ]
+    assert [item.skill for item in profile.skills] == ["PostgreSQL", "Python"]
+    assert profile.desired_roles == ["DevOps Engineer"] and profile.locations == ["Hà Nội"]
+    assert profile.years_experience == 3
+
+
+def test_update_without_changes_writes_nothing(db_session, taxonomy):
+    _jobs(db_session, taxonomy)
+    service, saved = _save(db_session)
+
+    run = service.update("alice", add_skills=["Python"], locations=["Hồ Chí Minh"])
+
+    assert run.changes == [] and run.notice == "Nothing changed."
+    stored = service.get("alice").updated_at.replace(tzinfo=None)
+    assert stored == saved.profile.updated_at.replace(tzinfo=None)
+
+
+def test_update_creates_a_chat_profile_when_there_is_no_cv(db_session, taxonomy):
+    _jobs(db_session, taxonomy)
+    service = ProfileService(db_session, Settings())
+
+    run = service.update("bob", add_skills=["Python", "Docker"], locations=["HCM"])
+
+    assert run.changes[0].startswith("created a profile")
+    stored = db_session.get(UserProfile, "bob")
+    assert stored.source == "chat" and {item["source"] for item in stored.skills} == {"chat"}
+
+
+def test_a_new_cv_keeps_skills_added_in_chat(db_session, taxonomy):
+    _jobs(db_session, taxonomy)
+    service, _ = _save(db_session)
+    service.update("alice", add_skills=["FastAPI"])
+
+    _, result = _save(db_session, extractor=Extractor(names=("Python", "Docker", "PostgreSQL")))
+
+    sources = {item.skill: item.source for item in result.profile.skills}
+    assert sources == {"Docker": "cv", "FastAPI": "chat", "PostgreSQL": "cv", "Python": "cv"}

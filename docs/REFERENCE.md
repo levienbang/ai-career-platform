@@ -290,20 +290,39 @@ names and contact details are not stored. Uploading again replaces the profile; 
 "hồ sơ" shows it and "xoá hồ sơ" deletes it (`GET` / `DELETE /profile/{user_id}`).
 
 `/agent/chat` takes the chat's `user_id`. The system prompt then gets one line describing
-the saved profile (or "no saved profile yet"), and the chat model has two more tools:
+the saved profile (or "no saved profile yet"), and the chat model has three more tools:
 
 | Tool | What it does |
 |---|---|
 | `match_my_cv(location?, since_days?, limit?)` | jobs scored like CV match (semantic similarity and skill coverage); a city ("HCM", "Sài Gòn", "Hà Nội") or jobs added in the last N days (`ingested_at`) filters them |
 | `skill_gap_for(job_ids)` | matched and missing skills of the profile for those jobs |
+| `update_profile(add_skills?, remove_skills?, desired_roles?, locations?, years_experience?)` | saves what the user states about themselves ("em mới học Kubernetes", "em chuyển ra Hà Nội"); creates a profile when there is none |
+
+The profile has two writers. A CV upload is written by code after the evidence check, always.
+`update_profile` is the chat model's decision inside its tool loop: it runs on statements
+about the user, not on questions ("job DevOps cần Kubernetes không?" goes to
+`query_job_data`). Skills it adds must map to a taxonomy skill some job asks for (others
+come back as `rejected_skills`) and are stored with `source: "chat"` and no quote; the
+profile line marks them "(said in chat)", and they count like CV skills when scoring. A new
+CV replaces the CV skills, roles, cities and years but keeps the skills added in chat. The
+reply says what changed, and the chat shows it ("Đã cập nhật hồ sơ: …"), so the user sees
+every write. A background writer after each session (a queue and a second model that
+infers preferences) was left out: the profile drives scoring, so silent writes the user
+never sees are a risk here.
 
 Earlier profile tool calls are replayed in the history like lookups (`ChatTurn.calls`), and
 job IDs from their results count as grounded. With `CHAT_SERVICE_KEY` set (and the same
 value as `CAREER_SERVICE_KEY` in the chat app), the profile routes and a chat request that
 names a user need the `X-Service-Key` header, so only the chat app can act for a user.
-Chat evaluation: 22 cases, 6 of them on the profile (which tool, `since_days=1` for
+Chat evaluation: 30 cases, 14 of them on the profile (which tool, `since_days=1` for
 "today", the city argument, `skill_gap_for` with the job ID, data questions still going to
-`query_job_data`, no profile -> ask for a CV): 22/22 with Qwen3 235B.
+`query_job_data`, no profile -> ask for a CV; `update_profile` for a new skill, a dropped
+skill, a role and city, years, a statement plus a job question, and no profile yet; and two
+questions that must not update). Qwen3 235B: tool choice 30/30 and 29/30 overall; the miss
+was a rewrite of "fresher" as "người mới tốt nghiệp", correct but not in the case's word
+list, which now accepts it. One earlier run sent "job DevOps có cần Kubernetes không?" to
+no tool; the prompt now says such questions go to `query_job_data`, then 12/12 over three
+runs of the four update/no-update cases.
 
 ### "No matching job" gates
 

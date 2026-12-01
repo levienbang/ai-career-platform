@@ -33,3 +33,6 @@ class UserProfileTools:
 
     def gaps(self, job_ids: list[int]) -> ProfileToolRun:
         return self.service.gaps(self.user_id, job_ids)
+
+    def update(self, **changes) -> ProfileToolRun:
+        return self.service.update(self.user_id, **changes)

@@ -333,6 +333,18 @@ class FakeProfile:
         self.calls.append(("gaps", job_ids))
         return ProfileToolRun(tool="skill_gap_for", args={"job_ids": job_ids})
 
+    def update(self, **changes):
+        from app.schemas.profile import ProfileToolRun
+
+        self.calls.append(("update", changes))
+        return ProfileToolRun(
+            tool="update_profile",
+            args={k: v for k, v in changes.items() if v not in (None, [])},
+            changes=["added skill Kubernetes"],
+            rejected_skills=["Excel"],
+            notice="Not added (no job on the platform asks for it): Excel.",
+        )
+
 
 def profile_call(args: dict, name: str = "match_my_cv") -> AIMessage:
     return AIMessage(content="", tool_calls=[{"name": name, "args": args, "id": "p1"}])
@@ -380,3 +392,42 @@ def test_earlier_profile_calls_are_replayed_without_results() -> None:
     assert messages[1].tool_calls[0]["name"] == "match_my_cv"
     assert messages[1].tool_calls[0]["args"] == {"location": "HCM"}
     assert messages[2].content.startswith("Result from an earlier turn, removed")
+
+
+def test_update_profile_saves_what_the_user_said_and_reports_it() -> None:
+    profile = FakeProfile()
+    model = ScriptedModel(
+        profile_call({"add_skills": ["Kubernetes", "Excel"]}, name="update_profile"),
+        AIMessage("Đã thêm Kubernetes; Excel không có trong job nào."),
+    )
+
+    result = chatbot(model, FakeAgent()).invoke("em mới học Kubernetes với Excel", [], profile)
+
+    assert profile.calls == [
+        (
+            "update",
+            {
+                "add_skills": ["Kubernetes", "Excel"],
+                "remove_skills": [],
+                "desired_roles": None,
+                "locations": None,
+                "years_experience": None,
+            },
+        )
+    ]
+    evidence = json.loads(model.inputs[1][-1].content)
+    assert evidence["changes"] == ["added skill Kubernetes"]
+    assert "Excel" in evidence["notice"]
+    assert result.profile_runs[0].tool == "update_profile"
+
+
+def test_earlier_profile_updates_are_replayed_as_calls() -> None:
+    turn = ChatTurn(
+        role="assistant",
+        content="Đã thêm Kubernetes.",
+        calls=[{"name": "update_profile", "args": {"add_skills": ["Kubernetes"]}}],
+    )
+
+    messages, _ = history_messages([ChatTurn(role="user", content="em biết K8s"), turn])
+
+    assert messages[1].tool_calls[0]["name"] == "update_profile"
