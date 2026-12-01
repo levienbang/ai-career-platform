@@ -580,6 +580,7 @@ AGENT_MAX_RETRIES=1
 AGENT_SEARCH_LIMIT=5
 AGENT_TOOL_MAX_RETRIES=1
 SQL_MAX_ROWS=100
+SQL_MAX_REPAIRS=2
 SQL_STATEMENT_TIMEOUT_MS=3000
 POSTGRES_READONLY_USER=career_readonly
 POSTGRES_READONLY_PASSWORD=choose-a-local-password
@@ -601,6 +602,21 @@ administrative nodes, unsafe functions, `SELECT *`, system tables, unknown colum
 locking queries, and multiple statements. It adds/caps `LIMIT`, while the executor
 also uses a read-only transaction and a local statement timeout. These application
 checks complement—not replace—the database role's SELECT-only grants.
+
+**SQL repair loop.** When the validator or PostgreSQL rejects the generated query (unknown
+column, `SELECT *`, type mismatch, timeout), the graph does not retry blindly: the `sql` node
+loops back to itself and the writer sees its previous SQL and the error (first line, at most
+300 characters), up to `SQL_MAX_REPAIRS` times (default 2, 0 turns it off). After that the
+last error is reported. Outages (API or database down) still go through the plain retry
+(`AGENT_TOOL_MAX_RETRIES`) and are never sent back as feedback. Each run reports
+`sql_repairs`; the chat shows "sửa SQL N lần" on the lookup step. A repair only makes the
+query valid, not right: asked for the average salary (there is no salary column), the
+writer fixed `SELECT *` into a query that returns no rows, so the answer is "no data".
+
+```
+route ─┬─ sql ⟲ (rejected → feedback → rewrite, ≤ SQL_MAX_REPAIRS) ─→ answer
+       └─ search ─(both)─→ sql …
+```
 
 The Search Tool is a thin wrapper over the existing hybrid plus reranking pipeline.
 The graph routes each question to SQL, search, or both. Its final answer is rendered

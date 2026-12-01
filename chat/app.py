@@ -153,7 +153,10 @@ async def _ask_agent(text: str) -> None:
             for run in runs:
                 async with cl.Step(name="Tra dữ liệu", type="tool") as step:
                     step.input = run["question"]
-                    step.output = f"route: {run['route']} · {run.get('latency_ms', 0) / 1000:.1f}s"
+                    repairs = run.get("sql_repairs") or 0
+                    fixed = f" · sửa SQL {repairs} lần" if repairs else ""
+                    seconds = run.get("latency_ms", 0) / 1000
+                    step.output = f"route: {run['route']}{fixed} · {seconds:.1f}s"
                 if run.get("sql_result"):
                     async with cl.Step(name="SQL do LLM viết", type="tool", language="sql") as step:
                         step.output = run["sql_result"]["sql"]

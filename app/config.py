@@ -59,6 +59,8 @@ class Settings(BaseSettings):
     agent_search_limit: int = Field(default=5, ge=1, le=20)
     agent_tool_max_retries: int = Field(default=1, ge=0, le=2)
     sql_max_rows: int = Field(default=100, ge=1, le=1_000)
+    # Rewrites after the validator or PostgreSQL rejects the generated SQL (0 = none).
+    sql_max_repairs: int = Field(default=2, ge=0, le=3)
     sql_statement_timeout_ms: int = Field(default=3_000, ge=100, le=30_000)
     embedding_provider: str = "google"
     embedding_model: str = "gemini-embedding-001"

@@ -24,8 +24,10 @@ class LazySQLTool:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
 
-    def invoke(self, question: str, *, job_ids: list[int] | None = None) -> SQLToolResult:
-        return build_sql_tool(self.settings).invoke(question, job_ids=job_ids)
+    def invoke(
+        self, question: str, *, job_ids: list[int] | None = None, feedback: str | None = None
+    ) -> SQLToolResult:
+        return build_sql_tool(self.settings).invoke(question, job_ids=job_ids, feedback=feedback)
 
 
 class LazyRerankedSearchTool:
@@ -58,5 +60,6 @@ def build_career_agent(db: Session, settings: Settings, router: QuestionRouter) 
         LazyRerankedSearchTool(db, settings),
         search_limit=settings.agent_search_limit,
         tool_max_retries=settings.agent_tool_max_retries,
+        sql_max_repairs=settings.sql_max_repairs,
         callbacks=build_agent_callbacks(settings),
     )

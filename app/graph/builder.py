@@ -13,15 +13,23 @@ from app.graph.state import AgentRoute, AgentState, SQLScope
 from app.retrieval.embeddings import EmbeddingConfigurationError
 from app.retrieval.reranker import RerankerConfigurationError
 from app.tools.search_tool import SearchToolResult
-from app.tools.sql_tool import SQLToolConfigurationError, SQLToolResult, SQLValidationError
+from app.tools.sql_tool import (
+    REPAIRABLE_SQL_ERRORS,
+    SQLToolConfigurationError,
+    SQLToolResult,
+    repair_feedback,
+)
 
-# Retrying cannot fix invalid SQL or missing configuration.
-SQL_NON_RETRYABLE = (SQLValidationError, SQLToolConfigurationError)
+# Running the same thing again cannot fix missing configuration; rejected SQL goes back to
+# the writer with its error instead (the repair loop), not through a blind retry.
+SQL_NON_RETRYABLE = (*REPAIRABLE_SQL_ERRORS, SQLToolConfigurationError)
 SEARCH_NON_RETRYABLE = (EmbeddingConfigurationError, RerankerConfigurationError)
 
 
 class SQLToolLike(Protocol):
-    def invoke(self, question: str, *, job_ids: list[int] | None = None) -> SQLToolResult: ...
+    def invoke(
+        self, question: str, *, job_ids: list[int] | None = None, feedback: str | None = None
+    ) -> SQLToolResult: ...
 
 
 class SearchToolLike(Protocol):
@@ -36,6 +44,7 @@ class AgentRunResult(BaseModel):
     sql_result: SQLToolResult | None = None
     search_result: SearchToolResult | None = None
     errors: list[str] = Field(default_factory=list)
+    sql_repairs: int = Field(default=0, ge=0)
     latency_ms: float = Field(ge=0)
 
 
@@ -111,6 +120,7 @@ class CareerAgent:
         *,
         search_limit: int = 5,
         tool_max_retries: int = 1,
+        sql_max_repairs: int = 2,
         callbacks: list[BaseCallbackHandler] | None = None,
     ) -> None:
         self.router = router
@@ -118,6 +128,7 @@ class CareerAgent:
         self.search_tool = search_tool
         self.search_limit = search_limit
         self.tool_max_retries = tool_max_retries
+        self.sql_max_repairs = sql_max_repairs
         self.callbacks = callbacks or []
         self.graph = self._build_graph()
 
@@ -138,21 +149,36 @@ class CareerAgent:
             job_ids = None
             if state["route"] == "both" and state["sql_scope"] == "search_results":
                 job_ids = [job.job_id for job in state["search_result"].jobs]
+            kwargs: dict[str, Any] = {}
+            if job_ids is not None:
+                kwargs["job_ids"] = job_ids
+            if state.get("sql_feedback"):
+                kwargs["feedback"] = state["sql_feedback"]
             result, error, retries = _invoke_with_retry(
-                lambda: (
-                    self.sql_tool.invoke(state["question"], job_ids=job_ids)
-                    if job_ids is not None
-                    else self.sql_tool.invoke(state["question"])
-                ),
+                lambda: self.sql_tool.invoke(state["question"], **kwargs),
                 max_retries=self.tool_max_retries,
                 non_retryable=SQL_NON_RETRYABLE,
             )
-            update: AgentState = {"retry_count": state.get("retry_count", 0) + retries}
+            update: AgentState = {
+                "retry_count": state.get("retry_count", 0) + retries,
+                "sql_feedback": "",
+            }
             if result is not None:
                 update["sql_result"] = result
-            if error is not None:
+            elif (
+                isinstance(error, REPAIRABLE_SQL_ERRORS)
+                and getattr(error, "sql", None)
+                and state.get("sql_repairs", 0) < self.sql_max_repairs
+            ):
+                # Repair loop: the writer sees its query and the error, then tries again.
+                update["sql_feedback"] = repair_feedback(error.sql, error)
+                update["sql_repairs"] = state.get("sql_repairs", 0) + 1
+            elif error is not None:
                 update["errors"] = [*state.get("errors", []), f"sql: {error}"]
             return update
+
+        def after_sql(state: AgentState) -> Literal["sql", "answer"]:
+            return "sql" if state.get("sql_feedback") else "answer"
 
         def search_node(state: AgentState) -> AgentState:
             result, error, retries = _invoke_with_retry(
@@ -187,7 +213,7 @@ class CareerAgent:
         builder.add_node("answer", answer_node)
         builder.add_edge(START, "route")
         builder.add_conditional_edges("route", after_route)
-        builder.add_edge("sql", "answer")
+        builder.add_conditional_edges("sql", after_sql)
         builder.add_conditional_edges("search", after_search)
         builder.add_edge("answer", END)
         return builder.compile()
@@ -199,8 +225,12 @@ class CareerAgent:
         parent = var_child_runnable_config.get() or {}
         callbacks = None if parent.get("callbacks") else self.callbacks
         state: dict[str, Any] = self.graph.invoke(
-            {"question": question, "errors": [], "retry_count": 0},
-            config={"recursion_limit": 8, "callbacks": callbacks, "run_name": "career_agent"},
+            {"question": question, "errors": [], "retry_count": 0, "sql_repairs": 0},
+            config={
+                "recursion_limit": 8 + self.sql_max_repairs,
+                "callbacks": callbacks,
+                "run_name": "career_agent",
+            },
         )
         return AgentRunResult(
             question=question,
@@ -210,5 +240,6 @@ class CareerAgent:
             sql_result=state.get("sql_result"),
             search_result=state.get("search_result"),
             errors=state.get("errors", []),
+            sql_repairs=state.get("sql_repairs", 0),
             latency_ms=(perf_counter() - started_at) * 1000,
         )
