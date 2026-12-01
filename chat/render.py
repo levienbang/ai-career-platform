@@ -69,25 +69,6 @@ def result_tables(run: dict[str, Any]) -> list[str]:
     return parts
 
 
-def _thousands(value: int) -> str:
-    if value < 1000:
-        return str(value)
-    return f"{value / 1000:.1f}".removesuffix(".0") + "K"
-
-
-def context_note(data: dict[str, Any]) -> str:
-    """'Ngữ cảnh: 20.1K / 100K token (20%)', from the provider's own token count."""
-    used, limit = data.get("context_tokens") or 0, data.get("context_limit") or 0
-    if not used or not limit:
-        return ""
-    note = f"Ngữ cảnh: {_thousands(used)} / {_thousands(limit)} token ({used / limit:.0%})"
-    if spent := data.get("tokens_used"):
-        note += f" · lượt này tốn {_thousands(spent)} token"
-    if dropped := data.get("history_dropped"):
-        note += f" · đã bỏ {dropped} tin cũ cho vừa ngữ cảnh"
-    return note
-
-
 def profile_tables(run: dict[str, Any]) -> list[str]:
     """Tables for a match_my_cv or skill_gap_for run, or the changes update_profile made."""
     parts = []
@@ -163,8 +144,6 @@ def chat_answer(data: dict[str, Any]) -> str:
         parts += tables
     for run in data.get("profile_runs") or []:
         parts += profile_tables(run)
-    if note := context_note(data):
-        parts.append(f"_📊 {note}_")
     return "\n\n".join(parts)
 
 

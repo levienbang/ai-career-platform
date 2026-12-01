@@ -238,8 +238,15 @@ writes itself. It then replies from that result. The response carries `answer`,
 `tool_runs` (each a full agent result, rendered as tables under the reply),
 `warnings`, `llm_calls`, and the context meter: `context_tokens` (prompt tokens of the
 last chat call, as the provider reported them), `context_limit`, `tokens_used` (all chat
-tokens this turn) and `history_dropped`. The chat UI shows it under each reply, for
-example `Ngữ cảnh: 20.1K / 100K token (20%)`.
+tokens this turn) and `history_dropped`. The chat UI no longer prints it under every
+reply: the chat model has a `context_usage` tool and calls it only when the user asks
+("ngữ cảnh dùng bao nhiêu rồi?"). The tool reads the provider's prompt-token count of the
+call that asked for it, the budget, earlier messages kept or dropped and tokens spent so
+far, so the reply quotes measured numbers. Chat evaluation: 32 cases (one must call
+`context_usage`, a follow-up after it must not), 32/32 with Qwen3 235B.
+
+While the API works, the chat shows a Claude-style status line that changes every few
+seconds with a timer ("✻ Đang caramel hoá… 4s"), removed when the reply arrives.
 
 `CHAT_PROVIDER` picks the chat model separately from the agent: `bedrock` uses Qwen
 with DeepSeek as the backup, `deepseek` (default) the reverse when

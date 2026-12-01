@@ -56,6 +56,7 @@ REMOVED_RESULT = "Result from an earlier turn, removed. Call the tool again for 
 PROFILE_TOOLS = ("match_my_cv", "skill_gap_for", "update_profile")
 NO_USER = "No signed-in user: profile tools are unavailable in this chat."
 PROFILE_FALLBACK = "Kết quả theo hồ sơ của bạn ở bên dưới."
+CONTEXT_TOOL = "context_usage"
 
 SYSTEM_PROMPT = load_prompt("chat_system.md")
 
@@ -157,6 +158,8 @@ class ChatState(TypedDict, total=False):
     context_tokens: int
     tokens_used: int
     unchecked_numbers: bool
+    history_kept: int
+    history_dropped: int
 
 
 def job_data_tool() -> StructuredTool:
@@ -205,6 +208,38 @@ def profile_tools() -> list[StructuredTool]:
             ProfileUpdate,
         ),
     ]
+
+
+class NoArguments(BaseModel):
+    pass
+
+
+def context_tool() -> StructuredTool:
+    return _schema_tool(
+        CONTEXT_TOOL,
+        "How full this conversation's context window is: tokens of the last model call "
+        "against the budget, earlier messages kept or dropped to fit, tokens spent this "
+        "turn. Only when the user asks about the context, memory or token use.",
+        NoArguments,
+    )
+
+
+def context_usage_json(state: "ChatState", limit: int) -> str:
+    """Measured, not estimated: the provider's prompt-token count of the last model call."""
+    used = state.get("context_tokens", 0)
+    return json.dumps(
+        {
+            "tool": CONTEXT_TOOL,
+            "context_tokens": used,
+            "context_limit": limit,
+            "context_percent": round(100 * used / limit, 1) if limit else None,
+            "earlier_messages_kept": state.get("history_kept", 0),
+            "earlier_messages_dropped": state.get("history_dropped", 0),
+            "tokens_spent_this_turn": state.get("tokens_used", 0),
+            "note": "context_tokens covers the system prompt, tool definitions, the kept "
+            "history and this message; the oldest messages are dropped past the limit.",
+        }
+    )
 
 
 def profile_evidence_json(run: ProfileToolRun) -> str:
@@ -439,7 +474,9 @@ class CareerChatbot:
                 else:
                     used += 1
                     try:
-                        if call["name"] in PROFILE_TOOLS:
+                        if call["name"] == CONTEXT_TOOL:
+                            content = context_usage_json(state, self.context_tokens)
+                        elif call["name"] in PROFILE_TOOLS:
                             run = self._profile_tool(call["name"], call.get("args") or {})
                             if isinstance(run, str):
                                 content = run
@@ -496,6 +533,8 @@ class CareerChatbot:
             "context_tokens": 0,
             "tokens_used": 0,
             "unchecked_numbers": False,
+            "history_kept": len(history or []) - dropped,
+            "history_dropped": dropped,
         }
         warnings: list[str] = []
         try:
@@ -558,7 +597,9 @@ def build_chatbot(agent: CareerAgentLike, settings) -> CareerChatbot:
     }
     return CareerChatbot(
         agent,
-        build_tool_chat_model(settings, [job_data_tool(), *profile_tools()], **options),
+        build_tool_chat_model(
+            settings, [job_data_tool(), *profile_tools(), context_tool()], **options
+        ),
         build_tool_chat_model(settings, [], **options),
         context_tokens=settings.chat_context_tokens,
         callbacks=build_agent_callbacks(settings),

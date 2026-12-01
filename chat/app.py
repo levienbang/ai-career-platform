@@ -13,8 +13,12 @@ CHAT_PASSWORD before exposing it; APP_ENV=production refuses the default.
   show them again. Chats are saved in a local SQLite file (history.py).
 """
 
+import asyncio
 import hmac
 import os
+import random
+import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import api
@@ -33,6 +37,25 @@ MENU_WORDS = {"admin", "menu", "quản trị", "quan tri"}
 SHOW_PROFILE_WORDS = {"hồ sơ", "ho so", "hồ sơ của tôi", "hồ sơ của mình"}
 DELETE_PROFILE_WORDS = {"xoá hồ sơ", "xóa hồ sơ", "xoa ho so"}
 FIT_QUESTION = "Tìm job phù hợp với hồ sơ của mình"
+# Shown while the API works, Claude-style: a new word every few seconds, plus a timer.
+WAIT_WORDS = [
+    "Đang caramel hoá",
+    "Đang nghiền ngẫm",
+    "Đang lục tung kho job",
+    "Đang pha cà phê",
+    "Đang nêm nếm SQL",
+    "Đang ủ ý tưởng",
+    "Đang thả lưới tìm job",
+    "Đang cân đo skill",
+    "Đang hỏi thăm nhà tuyển dụng",
+    "Đang xào nấu dữ liệu",
+    "Đang nhào bột",
+    "Đang suy tư",
+    "Đang soi CV",
+    "Đang gõ cửa từng công ty",
+    "Đang đếm cừu… à không, đếm job",
+]
+WAIT_WORD_SECONDS = 3
 
 
 @cl.data_layer
@@ -136,11 +159,35 @@ async def on_message(message: cl.Message) -> None:
 # ------------------------------------------------------------------ chat
 
 
+@asynccontextmanager
+async def _waiting():
+    """A playful status line while the API works ("✻ Đang caramel hoá… 4s"), then removed."""
+    words = random.sample(WAIT_WORDS, len(WAIT_WORDS))
+    started = time.monotonic()
+    message = cl.Message(content=f"✻ _{words[0]}…_")
+    await message.send()
+
+    async def tick() -> None:
+        while True:
+            await asyncio.sleep(1)
+            seconds = int(time.monotonic() - started)
+            word = words[(seconds // WAIT_WORD_SECONDS) % len(words)]
+            message.content = f"✻ _{word}… {seconds}s_"
+            await message.update()
+
+    task = asyncio.create_task(tick())
+    try:
+        yield
+    finally:
+        task.cancel()
+        await message.remove()
+
+
 async def _ask_agent(text: str) -> None:
     history = chat_history(cl.user_session.get("history") or [])
     # One parent step for the whole turn: it spins while the API works, then lists the
     # data lookups the chat model made (route, SQL) as child steps.
-    async with cl.Step(name="Trợ lý", type="run") as turn:
+    async with _waiting(), cl.Step(name="Trợ lý", type="run") as turn:
         turn.input = text
         data, error = await api.chat(text, history, _user_id())
         if data:
@@ -183,7 +230,7 @@ async def _save_cv(pdf, text: str) -> None:
     if not user_id:
         await _say("❌ Cần đăng nhập để lưu hồ sơ.")
         return
-    async with cl.Step(name="Lưu hồ sơ từ CV", type="tool") as step:
+    async with _waiting(), cl.Step(name="Lưu hồ sơ từ CV", type="tool") as step:
         step.input = pdf.name
         data, error = await api.save_cv(user_id, pdf.name, Path(pdf.path).read_bytes())
         step.output = error or ("đã lưu" if data.get("saved") else data.get("notice"))

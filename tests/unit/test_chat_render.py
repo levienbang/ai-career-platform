@@ -74,19 +74,10 @@ def test_chat_answer_labels_each_lookup_when_there_are_several() -> None:
     assert "⚠️ sql: retried" in markdown
 
 
-def test_context_meter_shows_usage_against_the_budget() -> None:
-    data = {
-        "answer": "ok",
-        "context_tokens": 20_100,
-        "context_limit": 100_000,
-        "tokens_used": 25_400,
-        "history_dropped": 3,
-    }
+def test_context_usage_is_not_shown_under_every_reply() -> None:
+    data = {"answer": "ok", "context_tokens": 20_100, "context_limit": 100_000}
 
-    assert render.chat_answer(data).endswith(
-        "_📊 Ngữ cảnh: 20.1K / 100K token (20%) · lượt này tốn 25.4K token"
-        " · đã bỏ 3 tin cũ cho vừa ngữ cảnh_"
-    )
+    assert render.chat_answer(data) == "ok"  # the chat model reports it when asked
 
 
 def test_greeting_has_no_tables() -> None:

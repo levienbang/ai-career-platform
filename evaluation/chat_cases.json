@@ -515,5 +515,50 @@
       "query_job_data",
       "match_my_cv"
     ]
+  },
+  {
+    "id": "context-usage",
+    "history": [
+      {
+        "role": "user",
+        "content": "có bao nhiêu job AI ở Hà Nội?"
+      },
+      {
+        "role": "assistant",
+        "content": "Có 20 job AI ở Hà Nội.",
+        "lookups": [
+          "có bao nhiêu job AI ở Hà Nội?"
+        ]
+      }
+    ],
+    "message": "ngữ cảnh cuộc trò chuyện đang dùng bao nhiêu token rồi?",
+    "expect_tool": false,
+    "expect_tool_name": "context_usage"
+  },
+  {
+    "id": "no-context-tool",
+    "history": [
+      {
+        "role": "user",
+        "content": "có bao nhiêu job AI ở Hà Nội?"
+      },
+      {
+        "role": "assistant",
+        "content": "Có 20 job AI ở Hà Nội.",
+        "lookups": [
+          "có bao nhiêu job AI ở Hà Nội?"
+        ]
+      }
+    ],
+    "message": "còn ở Đà Nẵng thì sao?",
+    "expect_tool": true,
+    "must_contain": [
+      [
+        "ai"
+      ],
+      [
+        "da nang"
+      ]
+    ]
   }
 ]

@@ -27,6 +27,9 @@ Tool use:
   "job DevOps cần Kubernetes không?" or "em có nên học Go không?" never update the
   profile; they are data questions, so call query_job_data as usual. A city mentioned only to filter a search ("job ở Hà Nội") is not a move. If the
   user also asks for jobs, call match_my_cv after the update.
+- When the user asks how full the conversation context is, how many tokens are used or
+  whether old messages were dropped ("ngữ cảnh dùng bao nhiêu rồi?"), call
+  context_usage and report its numbers; never guess them.
 - Greetings, thanks and questions about what you can do need no tool. You can: find
   jobs by meaning, count and compare jobs, list common skills, and (in the chat UI)
   match an attached CV to jobs.

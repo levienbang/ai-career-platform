@@ -431,3 +431,26 @@ def test_earlier_profile_updates_are_replayed_as_calls() -> None:
     messages, _ = history_messages([ChatTurn(role="user", content="em biết K8s"), turn])
 
     assert messages[1].tool_calls[0]["name"] == "update_profile"
+
+
+def test_context_usage_reports_the_measured_window_only_when_called() -> None:
+    first = AIMessage(
+        content="",
+        tool_calls=[{"name": "context_usage", "args": {}, "id": "c1"}],
+        usage_metadata={"input_tokens": 1234, "output_tokens": 10, "total_tokens": 1244},
+    )
+    model = ScriptedModel(first, AIMessage("Ngữ cảnh đang dùng 1234 / 50000 token."))
+    agent = FakeAgent()
+    history = [
+        ChatTurn(role="user", content="chào"),
+        ChatTurn(role="assistant", content="Chào bạn!"),
+    ]
+
+    result = chatbot(model, agent, context_tokens=50_000).invoke(
+        "ngữ cảnh dùng bao nhiêu rồi?", history
+    )
+
+    evidence = json.loads(model.inputs[1][-1].content)
+    assert evidence["context_tokens"] == 1234 and evidence["context_limit"] == 50_000
+    assert evidence["earlier_messages_kept"] == 2 and evidence["earlier_messages_dropped"] == 0
+    assert agent.questions == [] and result.warnings == []  # numbers came from a tool
