@@ -29,7 +29,7 @@ reranking) that says "no matching job" below a relevance threshold. A CV uploade
 is measured: a 32-case tool-use eval, an LLM-as-judge faithfulness eval, and Langfuse traces
 of cost and latency.
 
-<img src="docs/images/architecture.png" width="100%" alt="Architecture: user and Chainlit chat, FastAPI routes in Docker Compose, ingestion, self-correction, RAG and user memory; the agent system (Qwen3 chat agent with five tools and the DeepSeek data workflow); model factory and LLM providers (Bedrock, DeepSeek, Gemini); PostgreSQL, Qdrant and SQLite storage; CI/CD, observability, evaluation and secrets">
+<img src="docs/images/architecture.png" width="100%" alt="Architecture: user and Chainlit chat, FastAPI routes in Docker Compose, ingestion, self-correction, RAG and user memory; the agent system (Qwen3 chat agent with five tools and the DeepSeek data workflow); model factory and LLM providers (Bedrock, DeepSeek, Gemini); PostgreSQL, Qdrant and SQLite storage; CI/CD, Langfuse observability and secrets">
 
 <sub>Diagram source: [`docs/images/architecture.html`](docs/images/architecture.html) (HTML + inline SVG logos, rendered with headless Chrome).</sub>
 
