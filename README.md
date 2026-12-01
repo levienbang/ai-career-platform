@@ -49,28 +49,9 @@ All of it is available through a FastAPI backend (`/docs`) and a **ChatGPT-style
 
 ### The big picture
 
-```mermaid
-flowchart LR
-    subgraph DE["Data pipeline (separate repo)"]
-        S1[VietJobs CSV] --> B[Bronze / Silver / Gold]
-        S2[Arbeitnow API] --> B
-        B --> D[Batched delivery<br/>checkpoints + retries]
-    end
+<img src="docs/images/architecture.png" width="100%" alt="Architecture: Chainlit and FastAPI; a Qwen chat agent with five tools; a DeepSeek data workflow (router, Text-to-SQL with a repair loop, hybrid search with reranking); user memory from CVs and chat; PostgreSQL and Qdrant; ingestion from the data pipeline; evaluation and Langfuse tracing">
 
-    D -- "POST /jobs/import<br/>X-API-Key" --> I
-
-    subgraph AI["AI platform (this repo)"]
-        I[Import + LLM extraction] --> PG[(PostgreSQL<br/>jobs · skills · aliases)]
-        PG --> IX[Incremental indexing] --> QD[(Qdrant<br/>job vectors)]
-        AG[LangGraph agent] --> PG
-        AG --> QD
-        CV[CV matching] --> PG
-        CV --> QD
-    end
-
-    U([User · Chainlit chat]) --> AG
-    U --> CV
-```
+*Source: [`docs/images/architecture.html`](docs/images/architecture.html), rendered with headless Chrome.*
 
 ### Importing a job: from raw text to clean, searchable data
 
@@ -209,7 +190,7 @@ the embeddings) transcribes the PDF, then extraction and the evidence check run 
 API docs: <http://localhost:8000/docs>. Real jobs come from the
 [pipeline repo](https://github.com/levienbang/Job-Data-Engineering-Pipeline) via `POST /jobs/import`.
 
-<img src="docs/images/api-docs.png" width="700" alt="Swagger API documentation showing jobs, search, agent, CV, and system endpoints">
+<img src="docs/images/api-docs.png" width="700" alt="Swagger API documentation: jobs import, search index, agent chat, profile and admin endpoints">
 
 ## Tech stack
 
