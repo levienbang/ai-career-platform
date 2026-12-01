@@ -17,9 +17,25 @@ questions in natural language with safe SQL, and scores a CV against every job.
 > **[Job-Data-Engineering-Pipeline](https://github.com/levienbang/Job-Data-Engineering-Pipeline)**
 > (VietJobs dataset + Arbeitnow API → Bronze/Silver/Gold → this platform).
 
-![The chat answers an internship job count question with a result table and generated SQL](docs/images/chat-sql.png)
+## Introduction
 
-*Natural-language analytics with the result table and the SQL used to produce it.*
+A chatbot for IT jobs in Vietnam that answers **only from real data**. One tool-calling agent
+(Qwen3 235B on AWS Bedrock, LangGraph) decides each turn whether to look data up, match jobs
+to the user's saved CV, or update the user's profile. Lookups run through a DeepSeek workflow:
+a router, **Text-to-SQL** checked by an AST validator and run by a read-only user (with a
+self-repair loop when the SQL is rejected), and **hybrid search** (BM25 + vectors, RRF, LLM
+reranking) that says "no matching job" below a relevance threshold. A CV uploaded once becomes
+**long-term memory**; skills mentioned later in the chat are added by the agent. Every change
+is measured: a 32-case tool-use eval, an LLM-as-judge faithfulness eval, and Langfuse traces
+of cost and latency.
+
+<img src="docs/images/architecture.png" width="100%" alt="Architecture: user and Chainlit chat, FastAPI routes in Docker Compose, ingestion, self-correction, RAG and user memory; the agent system (Qwen3 chat agent with five tools and the DeepSeek data workflow); model factory and LLM providers (Bedrock, DeepSeek, Gemini); PostgreSQL, Qdrant and SQLite storage; CI/CD, Langfuse observability and secrets">
+
+<sub>Diagram source: [`docs/images/architecture.html`](docs/images/architecture.html) (HTML + inline SVG logos, rendered with headless Chrome).</sub>
+
+![The chat answers an internship job count question with the SQL the LLM wrote and the result table](docs/images/chat-sql.png)
+
+*"Có bao nhiêu job thực tập?": the agent looks it up, shows the SQL the LLM wrote, and answers from the result row.*
 
 ---
 
@@ -27,7 +43,7 @@ questions in natural language with safe SQL, and scores a CV against every job.
 
 | You do | The platform | Example |
 |---|---|---|
-| **Ask an analytics question** | Router picks SQL, LLM writes a query, a validator checks it, a read-only user runs it | *"Có bao nhiêu job thực tập?"* → `42` |
+| **Ask an analytics question** | Router picks SQL, LLM writes a query, a validator checks it, a read-only user runs it | *"Có bao nhiêu job thực tập?"* → `47` |
 | **Search in plain words** | Keyword (BM25) + vector search, fused with RRF, optional LLM reranking | *"lập trình ứng dụng cho điện thoại chạy hệ điều hành của Google"* → Android jobs |
 | **Drop a CV (PDF) once** | Extracts skills with evidence and saves them as your profile; later chats use it without a new upload | *"Hôm nay có job mới nào hợp em ở HCM?"* → jobs ranked by meaning **and** skill fit |
 | **Check a skill gap** | Compares your saved profile with the jobs you name | *"Em còn thiếu skill gì cho job 12?"* → missing required / preferred skills |
@@ -35,13 +51,13 @@ questions in natural language with safe SQL, and scores a CV against every job.
 
 All of it is available through a FastAPI backend (`/docs`) and a **ChatGPT-style chat (Chainlit)** with admin buttons for stats, skill review, indexing and imports.
 
-![Paraphrased mobile development search returns Android jobs in the chat](docs/images/chat-search.png)
+![A paraphrased mobile development question returns Android jobs with rerank scores](docs/images/chat-search.png)
 
-*A question describing Google’s phone operating system returns Android jobs.*
+*A question that describes Google’s phone operating system without naming it returns Android jobs, reranked by DeepSeek.*
 
-![Fictional CV job matches ranked by score with matched and missing required skills](docs/images/cv-match.png)
+![Jobs matched to a saved CV profile with fit scores, matched and missing skills](docs/images/cv-match.png)
 
-*A fictional sample CV produces ranked jobs, match scores, and matched / missing skills.*
+*After a fictional CV is uploaded once, the agent calls `match_my_cv`: jobs ranked by fit with matched and missing required skills.*
 
 ---
 
@@ -49,28 +65,7 @@ All of it is available through a FastAPI backend (`/docs`) and a **ChatGPT-style
 
 ### The big picture
 
-```mermaid
-flowchart LR
-    subgraph DE["Data pipeline (separate repo)"]
-        S1[VietJobs CSV] --> B[Bronze / Silver / Gold]
-        S2[Arbeitnow API] --> B
-        B --> D[Batched delivery<br/>checkpoints + retries]
-    end
-
-    D -- "POST /jobs/import<br/>X-API-Key" --> I
-
-    subgraph AI["AI platform (this repo)"]
-        I[Import + LLM extraction] --> PG[(PostgreSQL<br/>jobs · skills · aliases)]
-        PG --> IX[Incremental indexing] --> QD[(Qdrant<br/>job vectors)]
-        AG[LangGraph agent] --> PG
-        AG --> QD
-        CV[CV matching] --> PG
-        CV --> QD
-    end
-
-    U([User · Chainlit chat]) --> AG
-    U --> CV
-```
+See the [architecture diagram](#introduction) at the top.
 
 ### Importing a job: from raw text to clean, searchable data
 
@@ -209,7 +204,7 @@ the embeddings) transcribes the PDF, then extraction and the evidence check run 
 API docs: <http://localhost:8000/docs>. Real jobs come from the
 [pipeline repo](https://github.com/levienbang/Job-Data-Engineering-Pipeline) via `POST /jobs/import`.
 
-<img src="docs/images/api-docs.png" width="700" alt="Swagger API documentation showing jobs, search, agent, CV, and system endpoints">
+<img src="docs/images/api-docs.png" width="700" alt="Swagger API documentation: jobs import, search index, agent chat, profile and admin endpoints">
 
 ## Tech stack
 
