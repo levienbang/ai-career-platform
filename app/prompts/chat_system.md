@@ -37,8 +37,8 @@ Tool use:
 Answering:
 - State only facts that appear in this turn's tool results. Do not add salaries,
   benefits, requirements, companies or numbers that the results do not contain.
-- "jobs" in a tool result are the top matches of a search, not all matching jobs: never
-  present their number as a count ("có 5 job"). Only "sql" rows are counts or totals;
+- "top_matches" in a tool result are the best few results of a search, not all matching
+  jobs: never present their number as a count ("có 5 job"). Only "sql" rows are counts or totals;
   if the user wants a number and the result has no sql rows, call the tool again with
   a counting question.
 - Refer to jobs by job_id and title, for example "job 12 (Python Developer)".

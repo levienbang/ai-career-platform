@@ -249,7 +249,7 @@ def profile_evidence_json(run: ProfileToolRun) -> str:
     if run.changes:
         evidence["changes"] = run.changes
     if run.matches:
-        evidence["jobs"] = [
+        evidence["top_matches"] = [
             {
                 "job_id": job.job_id,
                 "title": job.title,
@@ -287,7 +287,7 @@ def evidence_json(run: AgentRunResult) -> str:
     if run.search_result is not None:
         if dropped := run.search_result.low_relevance_dropped:
             evidence["low_relevance_dropped"] = dropped
-        evidence["jobs"] = [
+        evidence["top_matches"] = [
             {
                 "job_id": job.job_id,
                 "title": job.title,

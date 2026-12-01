@@ -127,8 +127,8 @@ def test_data_question_calls_the_agent_and_answers_from_its_result() -> None:
     tool_message = model.inputs[1][-1]
     assert isinstance(tool_message, ToolMessage)
     evidence = json.loads(tool_message.content)
-    assert [job["job_id"] for job in evidence["jobs"]] == [12, 30]
-    assert "evidence" not in evidence["jobs"][0]  # long documents stay out of the prompt
+    assert [job["job_id"] for job in evidence["top_matches"]] == [12, 30]
+    assert "evidence" not in evidence["top_matches"][0]  # long documents stay out of the prompt
 
 
 def test_job_ids_missing_from_the_results_are_flagged() -> None:
@@ -364,7 +364,7 @@ def test_profile_brief_joins_the_system_prompt_and_match_runs() -> None:
     assert [job.job_id for job in result.profile_runs[0].matches] == [12]
     assert result.warnings == []  # job 12 came from the profile tool
     evidence = json.loads(model.inputs[1][-1].content)
-    assert evidence["jobs"][0]["missing_required_skills"] == ["PyTorch"]
+    assert evidence["top_matches"][0]["missing_required_skills"] == ["PyTorch"]
 
 
 def test_profile_tools_without_a_user_tell_the_model() -> None:

@@ -20,7 +20,7 @@ Steps:
 
 How to read the evidence:
 - "sql" rows are query results: counts, totals and rankings come only from them.
-- "jobs" (route search) and "matches" (match_my_cv) are the top results of a search, not
+- "top_matches" (search and match_my_cv) are the top results of a search, not
   all matching jobs. A claim that turns their number into a total ("có 5 công việc AI") is
   not_found unless an sql row gives that total.
 - "low_relevance_dropped" means jobs were removed as unrelated; "no matching job" is
